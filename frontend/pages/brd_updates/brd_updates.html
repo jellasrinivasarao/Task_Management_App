@@ -1,0 +1,491 @@
+
+{% extends "common/base.html" %}
+
+{% block title %}BRD Updates | Task Management{% endblock %}
+{% block header_title %}BRD Updates{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/brd_updates/brd_updates.css') }}?v=20261222">
+{% endblock %}
+
+{% block content %}
+
+<div class="brdu-page" id="brduPage"
+     data-role-id="{{ session.get('role_id', 0) }}">
+
+    <div class="brdu-page-header">
+        <div>
+            <h2>BRD Updates</h2>
+            <p>View BRD progress and submit daily delivery updates.</p>
+        </div>
+        <button type="button" class="brdu-btn brdu-btn-primary" id="refreshBrduList">
+            <span class="brdu-icon">&#8635;</span> Refresh
+        </button>
+    </div>
+
+    <section class="brdu-card">
+        <div class="brdu-section-heading">
+            <h3>Search &amp; Filters</h3>
+        </div>
+
+        <div class="brdu-filter-grid">
+            <div class="brdu-field">
+                <label for="filterSearch">Search BRD</label>
+                <input type="text" id="filterSearch" placeholder="Enter BRD code or name">
+            </div>
+            <div class="brdu-field">
+                <label for="filterStatus">BRD Status</label>
+                <select id="filterStatus">
+                    <option value="">All Statuses</option>
+                </select>
+            </div>
+            <div class="brdu-field">
+                <label for="filterSpoc">SPOC</label>
+                <select id="filterSpoc">
+                    <option value="">All SPOCs</option>
+                </select>
+            </div>
+            <div class="brdu-field">
+                <label for="filterFromDate">Update From Date</label>
+                <input type="date" id="filterFromDate">
+            </div>
+            <div class="brdu-field">
+                <label for="filterToDate">Update To Date</label>
+                <input type="date" id="filterToDate">
+            </div>
+        </div>
+
+        <div class="brdu-filter-actions">
+            <button type="button" class="brdu-btn brdu-btn-primary" id="searchBrduButton">Search</button>
+            <button type="button" class="brdu-btn brdu-btn-light" id="resetBrduFiltersButton">Reset</button>
+        </div>
+    </section>
+
+    <section class="brdu-card brdu-grid-card">
+        <div class="brdu-grid-heading">
+            <div>
+                <h3>BRD Update List</h3>
+                <p>BRDs available for viewing and daily updates.</p>
+            </div>
+            <div class="brdu-grid-page-size">
+                <label for="brduPageSize">Show</label>
+                <select id="brduPageSize">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                <span>records</span>
+            </div>
+        </div>
+
+        <div class="brdu-table-wrapper">
+            <table class="brdu-table brdu-main-table">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>BRD Code</th>
+                        <th>BRD Name</th>
+                        <th>SPOC</th>
+                        <th>State</th>
+                        <th>Project</th>
+                        <th>Status</th>
+                        <th>Last Update</th>
+                        <th class="brdu-action-column">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="brduListBody">
+                    <tr>
+                        <td colspan="9" class="brdu-table-message">Loading BRD records...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="brdu-pagination">
+            <div id="brduRecordInfo">Showing 0 records</div>
+            <div class="brdu-pagination-controls">
+                <button type="button" id="brduPreviousPage" class="brdu-btn brdu-btn-light" disabled>Previous</button>
+                <span id="brduPageInfo">Page 1 of 1</span>
+                <button type="button" id="brduNextPage" class="brdu-btn brdu-btn-light" disabled>Next</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+<!-- =========================================================
+     1. COMPLETE BRD DETAILS VIEW MODAL
+     ========================================================= -->
+
+<div class="brdu-modal-overlay" id="brduViewModal" hidden>
+    <div class="brdu-modal brdu-view-modal">
+
+        <div class="brdu-modal-header">
+            <div>
+                <h2>BRD Details &amp; Update History</h2>
+                <p id="brduViewSubtitle">Complete BRD information</p>
+            </div>
+            <button type="button" class="brdu-modal-close" id="closeBrduViewModal" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="brdu-modal-body brdu-view-body">
+
+            <!-- SECTION 1: BRD INFORMATION -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>1. BRD Information</h3>
+                </div>
+
+                <!-- All BRD fields share the same grid -->
+                <div class="brdu-information-layout">
+
+                    <div class="brdu-detail-grid" id="brduBrdInformation">
+                        <div class="brdu-table-message">
+                            Loading BRD information...
+                        </div>
+                    </div>
+
+                    <div class="brdu-view-full-detail">
+                        <div class="brdu-view-full-detail-heading">DESCRIPTION</div>
+                        <div class="brdu-view-description">
+                            <p id="brduViewDescription">Loading description...</p>
+                        </div>
+                    </div>
+
+                    <div class="brdu-view-full-detail">
+                        <div class="brdu-view-full-detail-heading">REQUIREMENT DETAILS</div>
+                        <div class="brdu-view-description">
+                            <p id="brduViewRequirements">Loading requirement details...</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 2: SPOC ASSIGNMENTS -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>2. SPOC Assignments</h3>
+                </div>
+                <div class="brdu-table-wrapper">
+                    <table class="brdu-table brdu-view-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>SPOC Name</th>
+                                <th>Email</th>
+                                <th>Assigned Date</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th>Completed Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="brduAssignmentsBody">
+                            <tr>
+                                <td colspan="8" class="brdu-table-message">Loading SPOC assignments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 3: DAILY UPDATES -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>3. Daily Updates</h3>
+                </div>
+                <div class="brdu-table-wrapper">
+                    <table class="brdu-table brdu-view-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Update Date</th>
+                                <th>SPOC</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Progress</th>
+                                <th>Work Completed</th>
+                                <th>Pending Activities</th>
+                                <th>Next Action</th>
+                                <th>Updated By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="brduDailyUpdatesBody">
+                            <tr>
+                                <td colspan="9" class="brdu-table-message">Loading daily updates...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 4: DOCUMENTS -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>4. Documents</h3>
+                </div>
+                <div class="brdu-table-wrapper">
+                    <table class="brdu-table brdu-view-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Document Name</th>
+                                <th>Type</th>
+                                <th>Version</th>
+                                <th>Uploaded By</th>
+                                <th>Uploaded Date</th>
+                                <th>Review Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="brduDocumentsBody">
+                            <tr>
+                                <td colspan="8" class="brdu-table-message">Loading documents...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 5: BRD STATUS HISTORY -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>5. BRD Status History</h3>
+                </div>
+                <div class="brdu-table-wrapper">
+                    <table class="brdu-table brdu-view-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Previous Status</th>
+                                <th>New Status</th>
+                                <th>Remarks</th>
+                                <th>Updated By</th>
+                                <th>Updated Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="brduStatusHistoryBody">
+                            <tr>
+                                <td colspan="6" class="brdu-table-message">Loading BRD status history...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 6: ASSIGNMENT HISTORY -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>6. Assignment History</h3>
+                </div>
+                <div id="brduAssignmentHistoryContainer">
+                    <div class="brdu-table-message">Assignment history will be displayed here.</div>
+                </div>
+            </section>
+
+            <div id="brduHistoryDetails" class="brdu-history-details" hidden></div>
+        </div>
+
+        <div class="brdu-modal-footer">
+            <button type="button" class="brdu-btn brdu-btn-light" id="closeBrduViewFooter">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- =========================================================
+     2. SEPARATE BRD DOCUMENTS MODAL
+     ========================================================= -->
+
+<div class="brdu-modal-overlay" id="brduDocumentsModal" hidden>
+    <div class="brdu-modal brdu-documents-modal">
+        <div class="brdu-modal-header">
+            <div>
+                <h2>BRD Documents</h2>
+                <p id="brduDocumentsSubtitle">Documents attached to this BRD</p>
+            </div>
+            <button type="button" class="brdu-modal-close" id="closeBrduDocumentsModal" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="brdu-modal-body">
+            <div class="brdu-documents-info">
+                <div>
+                    <span class="brdu-documents-info-icon">&#128196;</span>
+                    <div>
+                        <strong>Attached Documents</strong>
+                        <p>View and open documents uploaded for this BRD.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="brdu-table-wrapper">
+                <table class="brdu-table brdu-documents-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Document Name</th>
+                            <th>Type</th>
+                            <th>Version</th>
+                            <th>Uploaded By</th>
+                            <th>Uploaded Date</th>
+                            <th>Review Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="brduDocumentsPopupBody">
+                        <tr>
+                            <td colspan="8" class="brdu-table-message">Loading documents...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="brdu-modal-footer">
+            <button type="button" class="brdu-btn brdu-btn-light" id="closeBrduDocumentsFooter">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- =========================================================
+     3. BRD WORK UPDATE MODAL
+     ========================================================= -->
+
+<div class="brdu-modal-overlay brdu-update-overlay" id="brduUpdateModal" hidden>
+    <div class="brdu-modal brdu-update-modal">
+
+        <div class="brdu-modal-header brdu-update-header">
+            <div>
+                <h2>BRD Work Update</h2>
+                <p id="brduUpdateSubtitle">Update BRD target dates, status and work remarks.</p>
+            </div>
+            <button type="button" class="brdu-modal-close" id="closeBrduUpdateModal" aria-label="Close">&times;</button>
+        </div>
+
+        <form id="brduUpdateForm" autocomplete="off" enctype="multipart/form-data">
+
+            <input type="hidden" id="updateBrdId" name="brd_id">
+            <input type="hidden" id="updateAssignmentId" name="assignment_id">
+
+            <div class="brdu-modal-body brdu-update-body">
+
+                <!-- SECTION 1: BRD DETAILS -->
+                <section class="brdu-form-section">
+                    <div class="brdu-form-section-heading">
+                        <span class="brdu-section-number">1</span>
+                        <div>
+                            <h3>BRD Details</h3>
+                            <p>BRD information and current status.</p>
+                        </div>
+                    </div>
+
+                    <div class="brdu-form-grid brdu-brd-details-grid">
+                        <div class="brdu-field">
+                            <label for="updateBrdCode">BRD Code</label>
+                            <input type="text" id="updateBrdCode" readonly>
+                        </div>
+                        <div class="brdu-field">
+                            <label for="updateBrdName">BRD Title</label>
+                            <input type="text" id="updateBrdName" readonly>
+                        </div>
+                        <div class="brdu-field">
+                            <label for="updateCreatedBy">Created By</label>
+                            <input type="text" id="updateCreatedBy" readonly>
+                        </div>
+                        <div class="brdu-field">
+                            <label for="updatePreviousStatus">Old Status</label>
+                            <input type="text" id="updatePreviousStatus" readonly>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: TARGET DATES -->
+                <section class="brdu-form-section">
+                    <div class="brdu-form-section-heading">
+                        <span class="brdu-section-number">2</span>
+                        <div>
+                            <h3>Target Dates</h3>
+                            <p>Development and UAT target dates are mandatory.</p>
+                        </div>
+                    </div>
+
+                    <div class="brdu-form-grid">
+                        <div class="brdu-field">
+                            <label for="developmentTargetDate">Development Target Date <span class="required">*</span></label>
+                            <input type="date" id="developmentTargetDate" name="development_target_date" required>
+                        </div>
+                        <div class="brdu-field">
+                            <label for="uatTargetDate">UAT Target Date <span class="required">*</span></label>
+                            <input type="date" id="uatTargetDate" name="uat_target_date" required>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: STATUS AND FILE UPLOAD -->
+                <section class="brdu-form-section">
+                    <div class="brdu-form-section-heading">
+                        <span class="brdu-section-number">3</span>
+                        <div>
+                            <h3>Status &amp; File Upload</h3>
+                            <p>Optionally update the BRD status and attach files.</p>
+                        </div>
+                    </div>
+
+                    <div class="brdu-form-grid">
+                        <div class="brdu-field">
+                            <label for="updateNewStatus">New Status</label>
+                            <select id="updateNewStatus" name="status_id">
+                                <option value="">Keep Current Status</option>
+                            </select>
+                        </div>
+                        <div class="brdu-field">
+                            <label for="brduUpdateFiles">File Upload</label>
+                            <input type="file" id="brduUpdateFiles" name="files" multiple accept="*/*">
+                            <small class="brdu-field-help">
+                                Multiple files supported. All file types are accepted,
+                                including images, documents, spreadsheets, presentations,
+                                archives, text files and email files.
+                                Maximum size: 20 MB per file.
+                            </small>
+                            <div id="brduSelectedFiles" class="brdu-selected-files"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: REMARKS -->
+                <section class="brdu-form-section">
+                    <div class="brdu-form-section-heading">
+                        <span class="brdu-section-number">4</span>
+                        <div>
+                            <h3>Remarks</h3>
+                            <p>Enter additional work update information.</p>
+                        </div>
+                    </div>
+
+                    <div class="brdu-field brdu-field-full">
+                        <label for="brduRemarks">Remarks</label>
+                        <textarea id="brduRemarks" name="remarks" rows="4" placeholder="Enter work update remarks..."></textarea>
+                    </div>
+                </section>
+            </div>
+
+            <div class="brdu-modal-footer brdu-update-footer">
+                <div id="brduSaveMessage" class="brdu-save-message" aria-live="polite"></div>
+                <div class="brdu-footer-actions">
+                    <button type="button" class="brdu-btn brdu-btn-light" id="cancelBrduUpdate">Cancel</button>
+                    <button type="button" class="brdu-btn brdu-btn-light" id="clearBrduUpdate">Clear</button>
+                    <button type="submit" class="brdu-btn brdu-btn-primary" id="saveBrduUpdate">Submit</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/brd_updates/brd_updates.js') }}?v=20261221"></script>
+{% endblock %}

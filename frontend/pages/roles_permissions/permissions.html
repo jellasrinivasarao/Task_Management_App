@@ -1,0 +1,273 @@
+
+{% extends "common/base.html" %}
+
+{% block title %}Role & Page Permissions | Task Management{% endblock %}
+
+{% block header_title %}Role & Page Permissions{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/roles_permissions/permissions.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="permissions-page">
+
+    <!-- PAGE HEADING -->
+    <section class="permissions-heading">
+
+        <div>
+            <h1>Role & Page Permissions</h1>
+            <p>
+                Configure application page access and operation permissions
+                for each user role.
+            </p>
+        </div>
+
+        <div class="permissions-heading-actions">
+
+            <button type="button"
+                    class="btn-outline"
+                    id="refreshPermissionsButton">
+                ↻ Refresh
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- SUMMARY CARDS -->
+    <section class="permission-summary-grid">
+
+        <div class="permission-summary-card">
+            <div class="permission-summary-icon">👥</div>
+            <div>
+                <span>Available Roles</span>
+                <strong id="permissionRoleCount">0</strong>
+            </div>
+        </div>
+
+        <div class="permission-summary-card">
+            <div class="permission-summary-icon">📄</div>
+            <div>
+                <span>Application Pages</span>
+                <strong id="permissionPageCount">0</strong>
+            </div>
+        </div>
+
+        <div class="permission-summary-card">
+            <div class="permission-summary-icon">✓</div>
+            <div>
+                <span>Pages Accessible</span>
+                <strong id="permissionAccessibleCount">0</strong>
+            </div>
+        </div>
+
+        <div class="permission-summary-card">
+            <div class="permission-summary-icon">🔐</div>
+            <div>
+                <span>Selected Role</span>
+                <strong id="permissionSelectedRole">-</strong>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- PERMISSION CONFIGURATION -->
+    <section class="permissions-card">
+
+        <div class="permissions-card-header">
+
+            <div>
+                <h2>Permission Configuration</h2>
+                <p>
+                    Select a role and configure access for each application page.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- ROLE SELECTION -->
+        <div class="permission-filter-section">
+
+            <div class="permission-form-group">
+
+                <label for="permissionRoleSelect">
+                    Select Application Role <span>*</span>
+                </label>
+
+                <select id="permissionRoleSelect" required>
+                    <option value="">Loading roles...</option>
+                </select>
+
+                <small>
+                    Permissions configured here apply to all users
+                    assigned to the selected role.
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- PERMISSION LEGEND -->
+        <div class="permission-information">
+
+            <div class="permission-information-icon">ⓘ</div>
+
+            <div>
+                <strong>Permission Information</strong>
+
+                <p>
+                    View controls page access. Other permissions control
+                    the available operations within that page.
+                    A user should have View permission before using
+                    the page's other operations.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- TOOLBAR -->
+        <div class="permission-toolbar">
+
+            <div class="permission-toolbar-left">
+
+                <span class="permission-toolbar-label">
+                    Page Permission Matrix
+                </span>
+
+                <span id="permissionMatrixCount"
+                      class="permission-count">
+                    0 pages
+                </span>
+
+            </div>
+
+            <div class="permission-toolbar-actions">
+
+                <button type="button"
+                        class="btn-outline"
+                        id="selectAllPermissionsButton">
+                    Select All
+                </button>
+
+                <button type="button"
+                        class="btn-outline"
+                        id="clearPermissionsButton">
+                    Clear All
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOADING -->
+        <div id="permissionsLoading"
+             class="permissions-message">
+            Select a role to load permissions.
+        </div>
+
+
+        <!-- ERROR -->
+        <div id="permissionsError"
+             class="permissions-message error-message"
+             hidden>
+        </div>
+
+
+        <!-- EMPTY -->
+        <div id="permissionsEmpty"
+             class="permissions-message"
+             hidden>
+            No active application pages found.
+        </div>
+
+
+        <!-- PERMISSION TABLE -->
+        <div class="permissions-table-wrapper"
+             id="permissionsTableWrapper"
+             hidden>
+
+            <table class="permissions-table">
+
+                <thead>
+
+                    <tr>
+                        <th class="permission-number-column">#</th>
+
+                        <th class="permission-module-column">
+                            Module
+                        </th>
+
+                        <th class="permission-page-column">
+                            Application Page
+                        </th>
+
+                        <th>View</th>
+                        <th>Add</th>
+                        <th>Edit</th>
+                        <th>Delete</th>
+                        <th>Approve</th>
+                        <th>Upload</th>
+                        <th>Download</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="rolePermissionTableBody">
+                    <!-- Rows generated by permissions.js -->
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- FOOTER -->
+        <div class="permissions-card-footer">
+
+            <div class="permission-footer-info">
+
+                <span id="permissionSaveStatus">
+                    Select a role to configure permissions.
+                </span>
+
+            </div>
+
+            <div class="permission-footer-actions">
+
+                <button type="button"
+                        class="btn-outline"
+                        id="cancelPermissionsButton">
+                    Reset
+                </button>
+
+                <button type="button"
+                        class="btn-primary"
+                        id="saveRolePermissionsButton"
+                        disabled>
+                    Save Permissions
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/roles_permissions/permissions.js') }}"></script>
+{% endblock %}

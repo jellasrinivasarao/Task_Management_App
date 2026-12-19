@@ -1,0 +1,962 @@
+
+/* =========================================================
+   TASK UPDATE MODULE
+   ENTERPRISE RESPONSIVE DESIGN
+========================================================= */
+
+.task-update-page {
+    width: 100%;
+    min-width: 0;
+    color: #243247;
+}
+
+/* =========================================================
+   PAGE HEADING
+========================================================= */
+
+.tu-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.tu-heading-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.tu-heading-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8efff;
+    color: #2458b8;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.tu-heading h1 {
+    margin: 0 0 5px;
+    color: #172d50;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.tu-heading p {
+    margin: 0;
+    color: #738198;
+    font-size: 13px;
+}
+
+/* =========================================================
+   COMMON BUTTONS
+========================================================= */
+
+.task-update-page button,
+.tu-modal-overlay button {
+    font-family: inherit;
+}
+
+.btn-primary,
+.btn-outline {
+    min-height: 38px;
+    padding: 9px 17px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-primary {
+    background: #2458b8;
+    border: 1px solid #2458b8;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: #19468f;
+    border-color: #19468f;
+}
+
+.btn-outline {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+}
+
+.btn-outline:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.btn-primary:disabled,
+.btn-outline:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   FILTER CARD
+========================================================= */
+
+.tu-filter-card,
+.tu-list-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    box-shadow: 0 3px 12px rgba(15, 35, 70, 0.04);
+    margin-bottom: 20px;
+}
+
+.tu-filter-card {
+    padding: 20px;
+}
+
+.tu-filter-heading {
+    margin-bottom: 17px;
+}
+
+.tu-filter-heading h2,
+.tu-list-header h2 {
+    margin: 0 0 5px;
+    color: #1e3558;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.tu-filter-heading p,
+.tu-list-header p {
+    margin: 0;
+    color: #8190a5;
+    font-size: 12px;
+}
+
+.tu-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.tu-filter-group {
+    min-width: 0;
+}
+
+.tu-filter-group label,
+.tu-update-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #43536b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tu-filter-group input,
+.tu-filter-group select,
+.tu-update-field input,
+.tu-update-field select,
+.tu-update-field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 11px;
+    border: 1px solid #d6deea;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.tu-filter-group input:focus,
+.tu-filter-group select:focus,
+.tu-update-field input:focus,
+.tu-update-field select:focus,
+.tu-update-field textarea:focus {
+    border-color: #3974d6;
+    box-shadow: 0 0 0 3px rgba(57, 116, 214, 0.10);
+}
+
+.tu-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 19px;
+    padding-top: 15px;
+    border-top: 1px solid #edf1f6;
+}
+
+/* =========================================================
+   TASK LIST CARD
+========================================================= */
+
+.tu-list-card {
+    overflow: hidden;
+}
+
+.tu-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.tu-record-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #edf3ff;
+    color: #2859a9;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   MESSAGES
+========================================================= */
+
+.tu-message {
+    padding: 28px 15px;
+    color: #718096;
+    text-align: center;
+    font-size: 13px;
+}
+
+.tu-error {
+    color: #b42318;
+    background: #fff5f5;
+}
+
+/* =========================================================
+   TASK TABLE
+========================================================= */
+
+.tu-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.tu-table {
+    width: 100%;
+    min-width: 1650px;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.tu-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 13px 12px;
+    background: #f4f7fc;
+    border-bottom: 1px solid #dfe6f0;
+    color: #455773;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.tu-table tbody td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf1f6;
+    color: #536278;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.tu-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.tu-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tu-task-code {
+    color: #2458b8;
+    font-weight: 700;
+}
+
+.tu-task-title {
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #263b5a;
+    font-weight: 600;
+}
+
+.tu-spoc-list {
+    max-width: 220px;
+    white-space: normal;
+    line-height: 1.6;
+}
+
+.tu-action-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tu-action-button {
+    min-height: 29px;
+    padding: 5px 9px;
+    border: 1px solid #d5deec;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #315c9f;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tu-action-button:hover {
+    background: #edf4ff;
+    border-color: #9cb8e7;
+}
+
+.tu-action-button.update {
+    background: #2458b8;
+    border-color: #2458b8;
+    color: #ffffff;
+}
+
+.tu-action-button.update:hover {
+    background: #19468f;
+}
+
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.tu-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #eef2f7;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tu-status-pending {
+    background: #fff5df;
+    color: #9a6700;
+}
+
+.tu-status-progress {
+    background: #e8f1ff;
+    color: #2458b8;
+}
+
+.tu-status-hold {
+    background: #fff0e5;
+    color: #b45309;
+}
+
+.tu-status-completed {
+    background: #e5f7ed;
+    color: #15803d;
+}
+
+.tu-status-cancelled {
+    background: #fce8e8;
+    color: #b42318;
+}
+
+.tu-status-closed {
+    background: #edf0f4;
+    color: #475569;
+}
+
+/* =========================================================
+   PAGINATION
+========================================================= */
+
+.tu-list-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 1px solid #edf1f6;
+    color: #75839a;
+    font-size: 12px;
+}
+
+.tu-pagination {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.tu-pagination button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #d5deea;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #345b96;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.tu-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.tu-pagination select {
+    min-height: 30px;
+    padding: 4px 7px;
+    border: 1px solid #d5deea;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 11px;
+}
+
+/* =========================================================
+   MODAL OVERLAY
+========================================================= */
+
+.tu-modal-overlay[hidden] {
+    display: none !important;
+}
+
+.tu-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(12, 25, 48, 0.60);
+}
+
+.tu-details-modal,
+.tu-update-modal {
+    width: min(100%, 1050px);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.20);
+}
+
+.tu-update-modal {
+    width: min(100%, 620px);
+}
+
+/* =========================================================
+   MODAL HEADER / FOOTER
+========================================================= */
+
+.tu-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 22px;
+    background: #f7f9fd;
+    border-bottom: 1px solid #e5eaf2;
+}
+
+.tu-modal-header h2 {
+    margin: 0 0 5px;
+    color: #1e3558;
+    font-size: 18px;
+}
+
+.tu-modal-header p {
+    margin: 0;
+    color: #7b8799;
+    font-size: 12px;
+}
+
+.tu-modal-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tu-close-button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: #edf1f7;
+    color: #40516a;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.tu-close-button:hover {
+    background: #e1e8f2;
+}
+
+.tu-modal-body,
+.tu-update-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+}
+
+.tu-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid #e5eaf2;
+    background: #ffffff;
+}
+
+/* =========================================================
+   TASK DETAILS
+========================================================= */
+
+.tu-details-section {
+    margin-bottom: 22px;
+    padding-bottom: 19px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.tu-details-section:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+}
+
+.tu-details-section h3 {
+    margin: 0 0 15px;
+    color: #24436f;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tu-details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.tu-detail-field {
+    min-width: 0;
+}
+
+.tu-detail-field span,
+.tu-detail-text span,
+.tu-update-task-summary span {
+    display: block;
+    margin-bottom: 5px;
+    color: #8591a4;
+    font-size: 11px;
+}
+
+.tu-detail-field strong,
+.tu-update-task-summary strong {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #344761;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tu-detail-text {
+    margin-top: 16px;
+}
+
+.tu-detail-text p {
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid #edf1f6;
+    border-radius: 6px;
+    background: #fafbfd;
+    color: #536278;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   HISTORY / ASSIGNMENT CONTENT
+========================================================= */
+
+.tu-history-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #8390a2;
+    font-size: 12px;
+}
+
+.tu-history-item {
+    padding: 13px 14px;
+    border: 1px solid #e7ecf3;
+    border-left: 3px solid #4b78c5;
+    border-radius: 7px;
+    background: #fbfcfe;
+}
+
+.tu-history-item strong {
+    color: #304968;
+    font-size: 12px;
+}
+
+.tu-history-item p {
+    margin: 7px 0 0;
+    color: #637188;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.tu-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    color: #8995a7;
+    font-size: 10px;
+}
+
+/* =========================================================
+   UPDATE FORM
+========================================================= */
+
+.tu-update-task-summary {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 14px;
+    margin-bottom: 21px;
+    padding: 15px;
+    border: 1px solid #e5ebf4;
+    border-radius: 8px;
+    background: #f7f9fd;
+}
+
+.tu-update-task-summary > div:last-child {
+    grid-column: 1 / -1;
+}
+
+.tu-update-field {
+    margin-bottom: 17px;
+}
+
+.tu-update-field label span {
+    color: #d92d20;
+}
+
+.tu-update-field small {
+    display: block;
+    margin-top: 6px;
+    color: #8793a5;
+    font-size: 10px;
+}
+
+.tu-update-field textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.tu-form-message {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 6px;
+    background: #edf7ef;
+    color: #217343;
+    font-size: 12px;
+}
+
+.tu-form-message.error {
+    background: #fff0f0;
+    color: #b42318;
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+
+@media (max-width: 1200px) {
+    .tu-filter-grid {
+        grid-template-columns: repeat(3, minmax(150px, 1fr));
+    }
+
+    .tu-details-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .tu-heading {
+        align-items: flex-start;
+    }
+
+    .tu-heading h1 {
+        font-size: 19px;
+    }
+
+    .tu-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .tu-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tu-list-header {
+        padding: 15px;
+    }
+
+    .tu-modal-overlay {
+        padding: 10px;
+    }
+
+    .tu-details-modal,
+    .tu-update-modal {
+        max-height: 95vh;
+    }
+
+    .tu-modal-header,
+    .tu-modal-body,
+    .tu-update-body {
+        padding: 15px;
+    }
+
+    .tu-list-footer {
+        padding: 13px 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tu-heading {
+        flex-direction: column;
+    }
+
+    .tu-heading > button {
+        width: 100%;
+    }
+
+    .tu-filter-card {
+        padding: 14px;
+    }
+
+    .tu-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tu-filter-actions {
+        flex-direction: column;
+    }
+
+    .tu-filter-actions button {
+        width: 100%;
+    }
+
+    .tu-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tu-update-task-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .tu-update-task-summary > div:last-child {
+        grid-column: auto;
+    }
+
+    .tu-list-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tu-pagination {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .tu-modal-header {
+        align-items: flex-start;
+    }
+
+    .tu-modal-header-actions {
+        gap: 6px;
+    }
+
+    .tu-modal-footer {
+        padding: 12px 15px;
+    }
+}
+
+/* =========================================================
+   TASK REGISTER - FIXED FIRST 3 AND LAST 3 COLUMNS
+========================================================= */
+
+#tuTableWrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow: auto;
+    position: relative;
+    max-height: 65vh;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+}
+
+/* Wide table enables horizontal scrolling */
+.tu-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Keep cells readable */
+.tu-table th,
+.tu-table td {
+    white-space: nowrap;
+    padding: 11px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+/* Column widths */
+.tu-table th:nth-child(1),
+.tu-table td:nth-child(1) {
+    width: 55px;
+    min-width: 55px;
+}
+
+.tu-table th:nth-child(2),
+.tu-table td:nth-child(2) {
+    width: 130px;
+    min-width: 130px;
+}
+
+.tu-table th:nth-child(3),
+.tu-table td:nth-child(3) {
+    width: 220px;
+    min-width: 220px;
+}
+
+.tu-table th:nth-child(14),
+.tu-table td:nth-child(14) {
+    width: 140px;
+    min-width: 140px;
+}
+
+.tu-table th:nth-child(15),
+.tu-table td:nth-child(15) {
+    width: 160px;
+    min-width: 160px;
+}
+
+.tu-table th:nth-child(16),
+.tu-table td:nth-child(16) {
+    width: 110px;
+    min-width: 110px;
+}
+
+/* Fixed first three columns */
+.tu-table th:nth-child(1),
+.tu-table td:nth-child(1) {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+}
+
+.tu-table th:nth-child(2),
+.tu-table td:nth-child(2) {
+    position: sticky;
+    left: 55px;
+    z-index: 3;
+}
+
+.tu-table th:nth-child(3),
+.tu-table td:nth-child(3) {
+    position: sticky;
+    left: 185px;
+    z-index: 3;
+}
+
+/* Fixed last three columns */
+.tu-table th:nth-child(14),
+.tu-table td:nth-child(14) {
+    position: sticky;
+    right: 270px;
+    z-index: 3;
+}
+
+.tu-table th:nth-child(15),
+.tu-table td:nth-child(15) {
+    position: sticky;
+    right: 110px;
+    z-index: 3;
+}
+
+.tu-table th:nth-child(16),
+.tu-table td:nth-child(16) {
+    position: sticky;
+    right: 0;
+    z-index: 3;
+}
+
+/* Header stays above body cells */
+.tu-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #eaf1fa;
+    color: #18365c;
+    font-weight: 600;
+}
+
+/* Fixed header cells need higher stacking order */
+.tu-table thead th:nth-child(1),
+.tu-table thead th:nth-child(2),
+.tu-table thead th:nth-child(3),
+.tu-table thead th:nth-child(14),
+.tu-table thead th:nth-child(15),
+.tu-table thead th:nth-child(16) {
+    z-index: 7;
+    background: #eaf1fa;
+}
+
+/* Slight shadow separates fixed columns from scrolling area */
+.tu-table th:nth-child(3),
+.tu-table td:nth-child(3) {
+    box-shadow: 4px 0 6px rgba(0, 0, 0, 0.08);
+}
+
+.tu-table th:nth-child(14),
+.tu-table td:nth-child(14) {
+    box-shadow: -4px 0 6px rgba(0, 0, 0, 0.06);
+}
+
+/* Keep fixed cells opaque */
+.tu-table tbody td:nth-child(1),
+.tu-table tbody td:nth-child(2),
+.tu-table tbody td:nth-child(3),
+.tu-table tbody td:nth-child(14),
+.tu-table tbody td:nth-child(15),
+.tu-table tbody td:nth-child(16) {
+    background: #ffffff;
+}

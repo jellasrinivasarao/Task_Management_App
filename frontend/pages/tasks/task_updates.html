@@ -1,0 +1,518 @@
+
+{% extends "common/base.html" %}
+
+{% block title %}Task Update | Task Management{% endblock %}
+{% block header_title %}Task Update{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/tasks/task_update.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="task-update-page"
+     data-permission-page="TASK_UPDATES"
+     data-can-view="{{ task_update_permissions.get('can_view', 0) }}"
+     data-can-add="{{ task_update_permissions.get('can_add', 0) }}"
+     data-can-edit="{{ task_update_permissions.get('can_edit', 0) }}"
+     data-can-delete="{{ task_update_permissions.get('can_delete', 0) }}">
+
+    <!-- PAGE HEADING -->
+    <section class="tu-heading">
+        <div class="tu-heading-left">
+            <div class="tu-heading-icon">↻</div>
+            <div>
+                <h1>Task Update</h1>
+                <p>Review assigned tasks and record daily progress.</p>
+            </div>
+        </div>
+
+        <button type="button"
+                class="btn-outline"
+                id="tuRefreshButton"
+                data-permission-action="can_view">
+            ↻ Refresh
+        </button>
+    </section>
+
+    <!-- FILTER SECTION -->
+    <section class="tu-filter-card">
+
+        <div class="tu-filter-heading">
+            <div>
+                <h2>Search &amp; Filters</h2>
+                <p>Filter tasks using task details, dates and assignments.</p>
+            </div>
+        </div>
+
+        <div class="tu-filter-grid">
+
+            <div class="tu-filter-group">
+                <label for="tuSearch">Task Code / Title</label>
+                <input type="search"
+                       id="tuSearch"
+                       placeholder="Search task code or title...">
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuCategory">Category</label>
+                <select id="tuCategory">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuPriority">Priority</label>
+                <select id="tuPriority">
+                    <option value="">All Priorities</option>
+                </select>
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuState">State</label>
+                <select id="tuState">
+                    <option value="">All States</option>
+                </select>
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuStatus">Status</label>
+                <select id="tuStatus">
+                    <option value="">All Statuses</option>
+                </select>
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuSource">Source</label>
+                <select id="tuSource">
+                    <option value="">All Sources</option>
+                </select>
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuVendor">Vendor</label>
+                <select id="tuVendor">
+                    <option value="">All Vendors</option>
+                </select>
+            </div>
+
+            <!-- ASSIGNED SPOC FILTER -->
+            {% if session.get('role_id')|int == 1 %}
+            <div class="tu-filter-group"
+                 id="tuSpocFilterGroup">
+                <label for="tuSpoc">Assigned SPOC</label>
+                <select id="tuSpoc">
+                    <option value="">All SPOCs</option>
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="tu-filter-group">
+                <label for="tuCreatedFrom">Created Date</label>
+                <input type="date" id="tuCreatedFrom">
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuStartFrom">Start Date From</label>
+                <input type="date" id="tuStartFrom">
+            </div>
+
+            <div class="tu-filter-group">
+                <label for="tuStartTo">Start Date To</label>
+                <input type="date" id="tuStartTo">
+            </div>
+
+        </div>
+
+        <div class="tu-filter-actions">
+
+            <button type="button"
+                    class="btn-primary"
+                    id="tuSearchButton">
+                Search
+            </button>
+
+            <button type="button"
+                    class="btn-outline"
+                    id="tuResetButton">
+                Reset
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- TASK GRID -->
+    <section class="tu-list-card">
+
+        <div class="tu-list-header">
+            <div>
+                <h2>Task Register</h2>
+                <p>Tasks available for your role and assignments.</p>
+            </div>
+
+            <span class="tu-record-badge" id="tuTotalRecords">
+                0 Records
+            </span>
+        </div>
+
+        <div id="tuLoading" class="tu-message">
+            Loading tasks...
+        </div>
+
+        <div id="tuError"
+             class="tu-message tu-error"
+             role="alert"
+             hidden>
+        </div>
+
+        <div id="tuEmpty"
+             class="tu-message"
+             hidden>
+            No tasks found.
+        </div>
+
+        <div class="tu-table-wrapper"
+             id="tuTableWrapper"
+             hidden>
+
+            <table class="tu-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Task Code</th>
+                        <th>Task Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>State</th>
+                        <th>Source</th>
+                        <th>Vendor</th>
+                        <th>Assigned SPOCs</th>
+                        <th>Created By</th>
+                        <th>Created Date</th>
+                        <th>Start Date</th>
+                        <th>Target Date</th>
+                        <th>Current Status</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tuTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="tu-list-footer">
+
+            <span id="tuRecordInfo">
+                Showing 0 records
+            </span>
+
+            <div class="tu-pagination">
+
+                <label for="tuPageSize">Rows:</label>
+
+                <select id="tuPageSize">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+
+                <button type="button"
+                        id="tuPreviousPage"
+                        disabled
+                        aria-label="Previous page">
+                    ‹
+                </button>
+
+                <span id="tuPageInfo">Page 1 of 1</span>
+
+                <button type="button"
+                        id="tuNextPage"
+                        disabled
+                        aria-label="Next page">
+                    ›
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- TASK DETAILS MODAL -->
+<div class="tu-modal-overlay"
+     id="tuDetailsModal"
+     hidden
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="tuDetailsTitle">
+
+    <div class="tu-details-modal">
+
+        <div class="tu-modal-header">
+
+            <div>
+                <h2 id="tuDetailsTitle">Task Details</h2>
+                <p>Task information, assignments and complete history.</p>
+            </div>
+
+            <div class="tu-modal-header-actions">
+
+                <span id="tuDetailsStatus"
+                      class="tu-status-badge">-</span>
+
+                <button type="button"
+                        class="tu-close-button"
+                        id="tuCloseDetails"
+                        aria-label="Close">×</button>
+
+            </div>
+
+        </div>
+
+        <div class="tu-modal-body">
+
+            <section class="tu-details-section">
+                <h3>Task Information</h3>
+
+                <div class="tu-details-grid">
+
+                    <div class="tu-detail-field">
+                        <span>Task Code</span>
+                        <strong id="tuDetailCode">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Task Title</span>
+                        <strong id="tuDetailTitle">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Category</span>
+                        <strong id="tuDetailCategory">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Priority</span>
+                        <strong id="tuDetailPriority">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>State</span>
+                        <strong id="tuDetailState">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Source</span>
+                        <strong id="tuDetailSource">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Vendor</span>
+                        <strong id="tuDetailVendor">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Created By</span>
+                        <strong id="tuDetailCreatedBy">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Created Date</span>
+                        <strong id="tuDetailCreatedDate">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Start Date</span>
+                        <strong id="tuDetailStartDate">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Target Date</span>
+                        <strong id="tuDetailTargetDate">-</strong>
+                    </div>
+
+                    <div class="tu-detail-field">
+                        <span>Last Updated</span>
+                        <strong id="tuDetailLastUpdated">-</strong>
+                    </div>
+
+                </div>
+
+                <div class="tu-detail-text">
+                    <span>Description</span>
+                    <p id="tuDetailDescription">-</p>
+                </div>
+
+                <div class="tu-detail-text">
+                    <span>Source Content</span>
+                    <p id="tuDetailSourceContent">-</p>
+                </div>
+
+                <div class="tu-detail-text">
+                    <span>Initial Remarks</span>
+                    <p id="tuDetailInitialRemarks">-</p>
+                </div>
+            </section>
+
+            <section class="tu-details-section">
+                <h3>Assigned SPOCs</h3>
+                <div id="tuDetailSpocs" class="tu-history-content">
+                    No assigned SPOCs found.
+                </div>
+            </section>
+
+            <section class="tu-details-section">
+                <h3>Daily Task Updates</h3>
+                <div id="tuDailyUpdates" class="tu-history-content">
+                    No daily updates available.
+                </div>
+            </section>
+
+            <section class="tu-details-section">
+                <h3>Task Status History</h3>
+                <div id="tuTaskStatusHistory" class="tu-history-content">
+                    No task status history available.
+                </div>
+            </section>
+
+            <section class="tu-details-section">
+                <h3>Assignment Status History</h3>
+                <div id="tuAssignmentHistory" class="tu-history-content">
+                    No assignment history available.
+                </div>
+            </section>
+
+        </div>
+
+        <div class="tu-modal-footer">
+            <button type="button"
+                    class="btn-outline"
+                    id="tuDetailsFooterClose">
+                Close
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- UPDATE TASK MODAL -->
+<div class="tu-modal-overlay"
+     id="tuUpdateModal"
+     hidden
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="tuUpdateTitle">
+
+    <div class="tu-update-modal">
+
+        <div class="tu-modal-header">
+
+            <div>
+                <h2 id="tuUpdateTitle">Update Task</h2>
+                <p>Record task progress and update the status.</p>
+            </div>
+
+            <button type="button"
+                    class="tu-close-button"
+                    id="tuCloseUpdate"
+                    aria-label="Close">×</button>
+
+        </div>
+
+        <form id="tuUpdateForm">
+
+            <input type="hidden" id="tuUpdateTaskId">
+
+            <div class="tu-update-body">
+
+                <div class="tu-update-task-summary">
+
+                    <div>
+                        <span>Task Code</span>
+                        <strong id="tuUpdateTaskCode">-</strong>
+                    </div>
+
+                    <div>
+                        <span>Task Title</span>
+                        <strong id="tuUpdateTaskName">-</strong>
+                    </div>
+
+                    <div>
+                        <span>Current Status</span>
+                        <strong id="tuUpdateCurrentStatus">-</strong>
+                    </div>
+
+                </div>
+
+                <div class="tu-update-field">
+
+                    <label for="tuUpdateStatus">
+                        New Status <span>*</span>
+                    </label>
+
+                    <select id="tuUpdateStatus" required>
+                        <option value="">Select Status</option>
+                    </select>
+
+                    <small>
+                        Only statuses permitted for your permissions are available.
+                    </small>
+
+                </div>
+
+                <div class="tu-update-field">
+
+                    <label for="tuUpdateRemarks">Remarks</label>
+
+                    <textarea id="tuUpdateRemarks"
+                              rows="5"
+                              maxlength="2000"
+                              placeholder="Enter your progress, work completed or remarks..."></textarea>
+
+                </div>
+
+                <div id="tuUpdateMessage"
+                     class="tu-form-message"
+                     role="alert"
+                     hidden>
+                </div>
+
+            </div>
+
+            <div class="tu-modal-footer">
+
+                <button type="button"
+                        class="btn-outline"
+                        id="tuCancelUpdate">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="tuSaveUpdate">
+                    Save Update
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/tasks/task_update.js') }}"></script>
+{% endblock %}

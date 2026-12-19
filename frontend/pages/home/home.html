@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Application Home | Task Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/home/home.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- APPLICATION HEADER -->
+    <header class="top-header">
+
+        <div class="header-brand">
+            <div class="brand-symbol">
+                TM
+            </div>
+
+            <div class="brand-text">
+                <h1>Task Management</h1>
+                <span>Daily Update Application</span>
+            </div>
+        </div>
+
+        <div class="header-title">
+            Application Home
+        </div>
+
+        <div class="header-right">
+
+            <div class="user-details">
+
+                <div class="user-avatar" id="userAvatar">
+                    U
+                </div>
+
+                <div class="user-info">
+                    <div class="user-name" id="headerUserName">
+                        Loading...
+                    </div>
+
+                    <div class="user-role" id="headerUserRole">
+                        User
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="logout-button"
+                    id="logoutButton">
+                <span class="logout-icon">↪</span>
+                <span>Logout</span>
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-section">
+
+            <div class="welcome-content">
+
+                <div class="section-label">
+                    <span class="label-dot"></span>
+                    YOUR WORKSPACE
+                </div>
+
+                <h2 id="welcomeHeading">
+                    Welcome to Task Management
+                </h2>
+
+                <p>
+                    Manage your tasks, track daily progress,
+                    coordinate activities and monitor project updates
+                    from one centralized workspace.
+                </p>
+
+                <div class="welcome-features">
+                    <span>Task Coordination</span>
+                    <span>Daily Updates</span>
+                    <span>Performance Tracking</span>
+                </div>
+
+            </div>
+
+            <div class="welcome-visual">
+
+                <div class="visual-circle circle-one"></div>
+                <div class="visual-circle circle-two"></div>
+
+                <div class="visual-main-card">
+                    <div class="visual-card-top">
+                        <span class="visual-card-dot"></span>
+                        WORKSPACE STATUS
+                    </div>
+
+                    <div class="visual-card-title">
+                        Application
+                        <strong>Workspace</strong>
+                    </div>
+
+                    <div class="visual-card-bottom">
+                        <span class="status-indicator"></span>
+                        Ready to work
+                    </div>
+                </div>
+
+                <div class="visual-floating visual-floating-one">
+                    <span>✓</span>
+                    Secure Access
+                </div>
+
+                <div class="visual-floating visual-floating-two">
+                    <span>◆</span>
+                    Role Based
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MODULE SECTION -->
+        <section class="module-section">
+
+            <div class="section-heading">
+
+                <div class="section-heading-left">
+
+                    <div class="section-eyebrow">
+                        WORKSPACE NAVIGATION
+                    </div>
+
+                    <h3>Application Modules</h3>
+
+                    <p>
+                        Access your authorized application modules
+                        and continue your work.
+                    </p>
+
+                </div>
+
+                <div class="module-count-wrapper">
+                    <span class="count-label">AVAILABLE MODULES</span>
+
+                    <div class="module-count" id="moduleCount">
+                        0 Modules
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- LOADING -->
+            <div class="message-panel" id="loadingMessage">
+                <span class="message-loader"></span>
+                Loading your application permissions...
+            </div>
+
+
+            <!-- ERROR -->
+            <div class="message-panel error-message"
+                 id="errorMessage"
+                 hidden>
+                Unable to load application modules.
+                Please try again.
+            </div>
+
+
+            <!-- EMPTY -->
+            <div class="message-panel"
+                 id="emptyMessage"
+                 hidden>
+                No application modules are currently assigned
+                to your role. Please contact your administrator.
+            </div>
+
+
+            <!-- DYNAMIC MODULE CARDS -->
+            <div class="module-grid" id="moduleGrid">
+
+            </div>
+
+        </section>
+
+
+        <!-- SECURITY INFORMATION -->
+        <section class="security-strip">
+
+            <div class="security-icon">✓</div>
+
+            <div class="security-text">
+                <strong>Secure Application Access</strong>
+                <span>
+                    Your available modules and permissions are
+                    controlled by your assigned application role.
+                </span>
+            </div>
+
+            <div class="security-badge">
+                ROLE BASED ACCESS
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+
+        <div>
+            <strong>Task Management</strong>
+            <span> &nbsp;|&nbsp; Daily Update Application</span>
+        </div>
+
+        <div>
+            Secure Role-Based Application Access
+        </div>
+
+    </footer>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/home/home.js') }}"></script>
+
+</body>
+</html>

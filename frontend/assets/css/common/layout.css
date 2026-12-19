@@ -1,0 +1,1184 @@
+
+/* =========================================================
+   TASK MANAGEMENT APPLICATION - COMMON RESPONSIVE LAYOUT
+   File: static/css/common/layout.css
+
+   Supported layouts:
+   Desktop | Laptop | Tablet | Mobile
+========================================================= */
+
+
+/* =========================================================
+   1. GLOBAL DESIGN VARIABLES
+========================================================= */
+
+:root {
+    --navy: #142b4a;
+    --navy-dark: #0d1e35;
+    --blue: #2864d9;
+    --blue-light: #eaf1ff;
+    --teal: #0d9488;
+    --purple: #7555c9;
+    --orange: #ed9140;
+    --green: #169b72;
+
+    --white: #ffffff;
+    --background: #f3f6fb;
+    --surface: #ffffff;
+
+    --text: #263449;
+    --muted: #718096;
+    --border: #e2e8f0;
+
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 76px;
+    --header-height: 76px;
+
+    --radius-sm: 7px;
+    --radius-md: 12px;
+    --radius-lg: 17px;
+
+    --shadow-sm: 0 2px 8px rgba(20, 43, 74, 0.06);
+    --shadow-md: 0 8px 25px rgba(20, 43, 74, 0.10);
+}
+
+
+/* =========================================================
+   2. RESET AND BASE
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    width: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    width: 100%;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+
+    color: var(--text);
+    background: var(--background);
+
+    overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(40, 100, 217, 0.25);
+    outline-offset: 2px;
+}
+
+img {
+    max-width: 100%;
+}
+
+
+/* =========================================================
+   3. MAIN APPLICATION SHELL
+========================================================= */
+
+.app-shell {
+    min-height: 100vh;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.app-body {
+    display: flex;
+    flex: 1;
+
+    min-height: calc(100vh - var(--header-height));
+    min-width: 0;
+}
+
+
+/* =========================================================
+   4. APPLICATION HEADER
+========================================================= */
+
+.app-header {
+    height: var(--header-height);
+    min-height: var(--header-height);
+    width: 100%;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(220px, 1fr)
+        minmax(180px, 1fr)
+        minmax(220px, 1fr);
+
+    align-items: center;
+
+    padding: 0 24px;
+
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* ---------- Header Brand ---------- */
+
+.header-brand {
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    min-width: 0;
+    justify-self: start;
+}
+
+.brand-symbol {
+    width: 43px;
+    height: 43px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+        135deg,
+        var(--blue),
+        var(--teal)
+    );
+
+    color: var(--white);
+
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+
+    box-shadow: 0 4px 10px rgba(40, 100, 217, 0.2);
+}
+
+.brand-details {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 3px;
+}
+
+.brand-name {
+    color: var(--navy);
+
+    font-size: 15px;
+    font-weight: 750;
+
+    white-space: nowrap;
+}
+
+.brand-caption {
+    color: var(--muted);
+
+    font-size: 10px;
+
+    white-space: nowrap;
+}
+
+
+/* ---------- Header Page Title ---------- */
+
+.header-title {
+    justify-self: center;
+    text-align: center;
+
+    color: var(--navy);
+
+    font-size: 18px;
+    font-weight: 750;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    max-width: 100%;
+}
+
+
+/* ---------- Header User Section ---------- */
+
+.header-right {
+    justify-self: end;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    min-width: 0;
+}
+
+.header-user-avatar {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--blue-light);
+    color: var(--blue);
+
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.header-user-details {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+    min-width: 0;
+}
+
+#headerUserName {
+    color: var(--navy);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    max-width: 140px;
+}
+
+#headerUserRole {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+
+/* ---------- Logout Button ---------- */
+
+.logout-button {
+    border: 1px solid #f1d5d5;
+
+    background: #fff5f5;
+    color: #c43f48;
+
+    border-radius: 8px;
+
+    padding: 9px 14px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: 0.2s ease;
+}
+
+.logout-button:hover {
+    background: #c43f48;
+    color: var(--white);
+}
+
+
+/* ---------- Sidebar Toggle ---------- */
+
+.sidebar-toggle {
+    display: none;
+
+    border: 0;
+
+    background: var(--blue-light);
+    color: var(--blue);
+
+    border-radius: 8px;
+
+    padding: 8px 12px;
+
+    font-size: 21px;
+}
+
+
+/* =========================================================
+   5. SIDEBAR
+========================================================= */
+
+.app-sidebar {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+
+    min-height: calc(100vh - var(--header-height));
+
+    display: flex;
+    flex-direction: column;
+
+    background: linear-gradient(
+        180deg,
+        var(--navy),
+        var(--navy-dark)
+    );
+
+    color: var(--white);
+
+    transition:
+        width 0.25s ease,
+        min-width 0.25s ease,
+        transform 0.25s ease;
+
+    z-index: 900;
+}
+
+.sidebar-heading {
+    padding: 25px 22px 13px;
+
+    color: #9db1ce;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.sidebar-navigation {
+    flex: 1;
+
+    padding: 5px 12px 18px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+
+/* ---------- Sidebar Links ---------- */
+
+.sidebar-link {
+    min-height: 45px;
+
+    margin: 4px 0;
+    padding: 11px 13px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    color: #d8e2f0;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: var(--white);
+}
+
+.sidebar-link.active {
+    background: linear-gradient(
+        100deg,
+        var(--blue),
+        #3978e8
+    );
+
+    color: var(--white);
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.menu-icon {
+    width: 22px;
+    min-width: 22px;
+
+    text-align: center;
+    font-size: 19px;
+}
+
+.menu-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-link {
+    margin-bottom: 14px;
+}
+
+
+/* ---------- Sidebar Categories ---------- */
+
+.sidebar-category {
+    margin-top: 9px;
+}
+
+.sidebar-category-button {
+    width: 100%;
+    min-height: 44px;
+
+    padding: 10px 13px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: transparent;
+    color: #e1eaf5;
+
+    text-align: left;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: background 0.2s ease;
+}
+
+.sidebar-category-button:hover,
+.sidebar-category-button.expanded {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.category-icon {
+    width: 22px;
+    min-width: 22px;
+
+    text-align: center;
+    font-size: 17px;
+}
+
+.category-name {
+    flex: 1;
+}
+
+.category-arrow {
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+.sidebar-category-button.expanded .category-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* ---------- Sidebar Submenu ---------- */
+
+.sidebar-submenu {
+    display: none;
+    padding: 3px 0 5px 34px;
+}
+
+.sidebar-submenu.open {
+    display: block;
+}
+
+.sidebar-submenu .sidebar-link {
+    min-height: 39px;
+
+    padding: 9px 11px;
+    margin: 3px 0;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* ---------- Sidebar Loading ---------- */
+
+.sidebar-loading {
+    padding: 15px 12px;
+    color: #b9c8dc;
+    font-size: 12px;
+}
+
+.sidebar-empty {
+    padding: 12px;
+    color: #b9c8dc;
+    font-size: 12px;
+}
+
+
+/* ---------- Sidebar Footer ---------- */
+
+.sidebar-footer {
+    min-height: 52px;
+
+    padding: 15px 20px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+
+    color: #aabbd1;
+    font-size: 10px;
+}
+
+.sidebar-footer-indicator {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #32c997;
+
+    box-shadow: 0 0 8px rgba(50, 201, 151, 0.5);
+}
+
+
+/* =========================================================
+   6. COLLAPSED DESKTOP SIDEBAR
+========================================================= */
+
+.app-shell.sidebar-collapsed .app-sidebar {
+    width: var(--sidebar-collapsed-width);
+    min-width: var(--sidebar-collapsed-width);
+}
+
+.app-shell.sidebar-collapsed .sidebar-heading,
+.app-shell.sidebar-collapsed .brand-details,
+.app-shell.sidebar-collapsed .menu-label,
+.app-shell.sidebar-collapsed .category-name,
+.app-shell.sidebar-collapsed .category-arrow,
+.app-shell.sidebar-collapsed .sidebar-footer > span:last-child {
+    display: none;
+}
+
+.app-shell.sidebar-collapsed .sidebar-navigation {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-link,
+.app-shell.sidebar-collapsed .sidebar-category-button {
+    justify-content: center;
+
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-submenu {
+    display: none !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-footer {
+    justify-content: center;
+
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+
+/* =========================================================
+   7. MAIN CONTENT AREA
+========================================================= */
+
+.app-main-content {
+    flex: 1;
+
+    min-width: 0;
+    min-height: calc(100vh - var(--header-height));
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--background);
+}
+
+.page-content {
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 25px 28px;
+
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   8. COMMON FOOTER
+========================================================= */
+
+.app-footer {
+    min-height: 48px;
+
+    padding: 13px 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 8px;
+
+    background: var(--white);
+
+    border-top: 1px solid var(--border);
+
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   9. COMMON CONTENT UTILITIES
+========================================================= */
+
+.page-heading {
+    margin: 0 0 20px;
+
+    color: var(--navy);
+
+    font-size: clamp(19px, 2vw, 25px);
+    font-weight: 750;
+}
+
+.content-card {
+    min-width: 0;
+
+    padding: 20px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    box-shadow: var(--shadow-sm);
+}
+
+
+/* ---------- Common Forms ---------- */
+
+.form-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 17px 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    min-width: 0;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    color: var(--text);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-width: 0;
+
+    min-height: 40px;
+
+    padding: 10px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    background: var(--white);
+    color: var(--text);
+}
+
+.form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+
+/* ---------- Common Tables ---------- */
+
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+    width: 100%;
+    min-width: 650px;
+
+    border-collapse: collapse;
+}
+
+
+/* ---------- Common Action Buttons ---------- */
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+
+/* =========================================================
+   10. MOBILE OVERLAY
+========================================================= */
+
+.sidebar-overlay {
+    display: none;
+}
+
+
+/* =========================================================
+   11. LARGE LAPTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .app-header {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .page-content {
+        padding: 22px;
+    }
+
+    .app-sidebar {
+        width: 235px;
+        min-width: 235px;
+    }
+}
+
+
+/* =========================================================
+   12. TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    :root {
+        --header-height: 68px;
+    }
+
+    .app-header {
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto
+            minmax(0, 1fr);
+
+        gap: 10px;
+        padding: 0 14px;
+    }
+
+    .brand-symbol {
+        width: 38px;
+        height: 38px;
+    }
+
+    .brand-name {
+        font-size: 13px;
+    }
+
+    .brand-caption {
+        font-size: 9px;
+    }
+
+    .header-title {
+        font-size: 15px;
+    }
+
+    .app-sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .page-content {
+        padding: 19px;
+    }
+}
+
+
+/* =========================================================
+   13. MOBILE NAVIGATION AND HEADER
+========================================================= */
+
+@media (max-width: 700px) {
+
+    /* ---------- Mobile Header ---------- */
+
+    .app-header {
+        display: grid;
+
+        grid-template-columns:
+            36px
+            minmax(0, 1fr)
+            auto;
+
+        height: 64px;
+        min-height: 64px;
+
+        padding: 0 10px;
+        gap: 8px;
+    }
+
+    /* Menu Button */
+
+    .sidebar-toggle {
+        display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+
+        grid-column: 1;
+        grid-row: 1;
+
+        width: 36px;
+        height: 36px;
+
+        padding: 0;
+
+        font-size: 19px;
+    }
+
+    /* Brand */
+
+    .header-brand {
+        grid-column: 2;
+        grid-row: 1;
+
+        margin-left: 0;
+
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .brand-symbol {
+        width: 34px;
+        height: 34px;
+
+        border-radius: 9px;
+
+        font-size: 12px;
+    }
+
+    .brand-name {
+        font-size: 11px;
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .brand-caption {
+        display: none;
+    }
+
+    /* Hide separate page title on narrow screens.
+       Page heading remains available inside the page. */
+
+    .header-title {
+        display: none;
+    }
+
+    /* User Section */
+
+    .header-right {
+        grid-column: 3;
+        grid-row: 1;
+
+        gap: 6px;
+    }
+
+    .header-user-avatar {
+        width: 32px;
+        height: 32px;
+
+        font-size: 12px;
+    }
+
+    .header-user-details {
+        display: none;
+    }
+
+    .logout-button {
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+
+
+    /* ---------- Mobile App Body ---------- */
+
+    .app-body {
+        min-height: calc(100vh - 64px);
+    }
+
+
+    /* ---------- Mobile Sidebar ---------- */
+
+    .app-sidebar {
+        position: fixed;
+
+        top: 64px;
+        left: 0;
+        bottom: 0;
+
+        width: min(280px, 85vw);
+        min-width: min(280px, 85vw);
+
+        height: calc(100vh - 64px);
+
+        transform: translateX(-105%);
+
+        transition: transform 0.25s ease;
+
+        z-index: 1200;
+
+        overflow-y: auto;
+    }
+
+    .app-shell.mobile-sidebar-open .app-sidebar {
+        transform: translateX(0);
+    }
+
+
+    /* ---------- Mobile Sidebar Overlay ---------- */
+
+    .sidebar-overlay {
+        position: fixed;
+
+        inset: 64px 0 0;
+
+        background: rgba(9, 23, 42, 0.48);
+
+        z-index: 1100;
+    }
+
+    .app-shell.mobile-sidebar-open .sidebar-overlay {
+        display: block;
+    }
+
+
+    /* ---------- Restore Full Sidebar When Collapsed Class Exists ---------- */
+
+    .app-shell.sidebar-collapsed .app-sidebar {
+        width: min(280px, 85vw);
+        min-width: min(280px, 85vw);
+    }
+
+    .app-shell.sidebar-collapsed .sidebar-heading,
+    .app-shell.sidebar-collapsed .brand-details,
+    .app-shell.sidebar-collapsed .menu-label,
+    .app-shell.sidebar-collapsed .category-name,
+    .app-shell.sidebar-collapsed .category-arrow,
+    .app-shell.sidebar-collapsed .sidebar-footer > span:last-child {
+        display: initial;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar-link,
+    .app-shell.sidebar-collapsed .sidebar-category-button {
+        justify-content: flex-start;
+
+        padding-left: 13px;
+        padding-right: 13px;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar-footer {
+        justify-content: flex-start;
+        padding-left: 20px;
+    }
+
+
+    /* ---------- Main Content ---------- */
+
+    .app-main-content {
+        width: 100%;
+
+        min-height: calc(100vh - 64px);
+        min-width: 0;
+    }
+
+    .page-content {
+        padding: 15px 12px;
+    }
+
+
+    /* ---------- Footer ---------- */
+
+    .app-footer {
+        padding: 12px;
+        font-size: 10px;
+    }
+}
+
+
+/* =========================================================
+   14. SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .app-header {
+        padding: 0 7px;
+        gap: 5px;
+    }
+
+    .brand-name {
+        font-size: 10px;
+    }
+
+    .logout-button {
+        padding: 6px 7px;
+        font-size: 9px;
+    }
+
+    .header-user-avatar {
+        width: 29px;
+        height: 29px;
+    }
+
+    .page-content {
+        padding: 12px 9px;
+    }
+
+    .content-card {
+        padding: 14px;
+    }
+
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+
+    .form-group.full-width {
+        grid-column: auto;
+    }
+
+    .app-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+
+/* =========================================================
+   15. VERY SMALL SCREENS
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .brand-symbol {
+        width: 30px;
+        height: 30px;
+    }
+
+    .brand-name {
+        font-size: 9px;
+    }
+
+    .logout-button {
+        padding: 5px;
+        font-size: 9px;
+    }
+
+    .sidebar-toggle {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+
+/* =========================================================
+   16. LANDSCAPE / SHORT SCREENS
+========================================================= */
+
+@media (max-height: 500px) and (max-width: 900px) {
+
+    .app-sidebar {
+        overflow-y: auto;
+    }
+
+    .sidebar-heading {
+        padding-top: 12px;
+    }
+
+    .sidebar-link {
+        min-height: 38px;
+
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+}
+
+
+/* =========================================================
+   17. ACCESSIBILITY - REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

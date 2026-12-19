@@ -1,0 +1,1543 @@
+
+:root {
+    --brdu-primary: #123b68;
+    --brdu-primary-dark: #0d2e52;
+    --brdu-accent: #1675b9;
+    --brdu-border: #d8e1eb;
+    --brdu-text: #263445;
+    --brdu-muted: #718096;
+    --brdu-danger: #d64545;
+    --brdu-success: #21865b;
+}
+
+/* ============================================================
+   1. GLOBAL
+   ============================================================ */
+
+.brdu-page,
+.brdu-page *,
+.brdu-modal-overlay,
+.brdu-modal-overlay * {
+    box-sizing: border-box;
+}
+
+.brdu-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 18px;
+    color: var(--brdu-text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.brdu-page-header,
+.brdu-grid-heading,
+.brdu-section-heading,
+.brdu-pagination,
+.brdu-component-footer,
+.brdu-update-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.brdu-page-header {
+    margin-bottom: 18px;
+}
+
+.brdu-page-header h2 {
+    margin: 0 0 5px;
+    color: var(--brdu-primary);
+    font-size: 23px;
+}
+
+.brdu-page-header p,
+.brdu-grid-heading p {
+    margin: 0;
+    color: var(--brdu-muted);
+    font-size: 12px;
+}
+
+/* ============================================================
+   2. CARDS AND HEADINGS
+   ============================================================ */
+
+.brdu-card {
+    margin-bottom: 18px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid var(--brdu-border);
+    border-radius: 8px;
+    box-shadow: 0 2px 7px rgba(20,45,75,.05);
+}
+
+.brdu-section-heading {
+    margin-bottom: 15px;
+}
+
+.brdu-section-heading h3,
+.brdu-grid-heading h3 {
+    margin: 0;
+    color: var(--brdu-primary);
+    font-size: 16px;
+}
+
+/* ============================================================
+   3. FILTER SECTION
+   ============================================================ */
+
+.brdu-filter-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
+    gap: 14px;
+}
+
+.brdu-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-bottom: 13px;
+}
+
+.brdu-field label {
+    margin-bottom: 6px;
+    color: #34445a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.brdu-field input,
+.brdu-field select,
+.brdu-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #fff;
+    color: var(--brdu-text);
+    font: 13px Arial, sans-serif;
+    outline: none;
+}
+
+.brdu-field input,
+.brdu-field select {
+    height: 37px;
+}
+
+.brdu-field textarea {
+    min-height: 65px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.brdu-field input:focus,
+.brdu-field select:focus,
+.brdu-field textarea:focus {
+    border-color: var(--brdu-accent);
+    box-shadow: 0 0 0 2px rgba(22,117,185,.12);
+}
+
+.brdu-field input[readonly] {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.brdu-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 5px;
+}
+
+/* ============================================================
+   4. BUTTONS
+   ============================================================ */
+
+.brdu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 35px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font: 700 12px Arial, sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.brdu-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.brdu-btn-primary {
+    background: var(--brdu-primary);
+    border-color: var(--brdu-primary);
+    color: #fff;
+}
+
+.brdu-btn-primary:hover:not(:disabled) {
+    background: var(--brdu-primary-dark);
+}
+
+.brdu-btn-light {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: #34445a;
+}
+
+.brdu-btn-light:hover:not(:disabled) {
+    background: #edf2f7;
+}
+
+.brdu-btn-add {
+    background: #e8f3fc;
+    border-color: #b7d8f2;
+    color: #1265a0;
+}
+
+.brdu-icon {
+    font-size: 17px;
+}
+
+/* ============================================================
+   5. GRID AND PAGINATION
+   ============================================================ */
+
+.brdu-grid-heading {
+    margin-bottom: 15px;
+}
+
+.brdu-grid-heading h3 {
+    margin-bottom: 4px;
+}
+
+.brdu-grid-page-size {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+}
+
+.brdu-grid-page-size select {
+    height: 31px;
+    padding: 4px 8px;
+    border: 1px solid var(--brdu-border);
+    border-radius: 4px;
+}
+
+.brdu-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--brdu-border);
+    border-radius: 5px;
+}
+
+.brdu-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 12px;
+}
+
+.brdu-table th {
+    padding: 11px 10px;
+    background: var(--brdu-primary);
+    border: 1px solid #244c75;
+    color: #fff;
+    text-align: left;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.brdu-table td {
+    padding: 10px;
+    border: 1px solid #e1e7ef;
+    color: #34445a;
+    vertical-align: middle;
+}
+
+.brdu-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.brdu-table tbody tr:hover {
+    background: #eef5fb;
+}
+
+.brdu-table-message {
+    padding: 25px !important;
+    color: var(--brdu-muted) !important;
+    text-align: center;
+}
+
+.brdu-action-column {
+    min-width: 145px;
+    text-align: center !important;
+}
+
+.brdu-action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.brdu-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.brdu-icon-view {
+    background: #e8f3fc;
+    border-color: #c6e0f4;
+    color: #1265a0;
+}
+
+.brdu-icon-update {
+    background: #e4f3eb;
+    border-color: #b9dfc9;
+    color: #187348;
+}
+
+.brdu-icon-documents {
+    background: #fff1d6;
+    border-color: #f0d69b;
+    color: #946200;
+}
+
+.brdu-icon-btn:hover {
+    filter: brightness(.94);
+}
+
+.brdu-icon-btn:focus {
+    outline: 2px solid #1675b9;
+    outline-offset: 2px;
+}
+
+/* ============================================================
+   6. STATUS LABELS
+   ============================================================ */
+
+.brdu-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 12px;
+    background: #edf2f7;
+    color: #46566b;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.brdu-status-progress {
+    background: #e4f0ff;
+    color: #2162a0;
+}
+
+.brdu-status-completed {
+    background: #def4e8;
+    color: #187348;
+}
+
+.brdu-status-hold {
+    background: #fff1d6;
+    color: #946200;
+}
+
+.brdu-status-blocked {
+    background: #ffe5e5;
+    color: #b52e2e;
+}
+
+.brdu-pagination {
+    margin-top: 15px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.brdu-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ============================================================
+   7. COMMON MODAL
+   ============================================================ */
+
+.brdu-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15,30,48,.65);
+}
+
+.brdu-modal-overlay[hidden] {
+    display: none !important;
+}
+
+.brdu-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1250px;
+    max-height: 94vh;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 12px 45px rgba(0,0,0,.25);
+}
+
+.brdu-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-shrink: 0;
+    padding: 16px 21px;
+    background: var(--brdu-primary);
+    color: #fff;
+}
+
+.brdu-modal-header h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.brdu-modal-header p {
+    margin: 0;
+    color: #d5e5f5;
+    font-size: 11px;
+}
+
+.brdu-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 33px;
+    height: 33px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.brdu-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.brdu-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 13px 20px;
+    border-top: 1px solid var(--brdu-border);
+    background: #f8fafc;
+}
+
+/* ============================================================
+   8. COMPLETE BRD VIEW MODAL
+   BRD MANAGEMENT REFERENCE DESIGN
+   ============================================================ */
+
+.brdu-view-modal {
+    width: 96%;
+    max-width: 1450px;
+}
+
+.brdu-view-body {
+    padding: 22px;
+    background: #f5f8fc;
+}
+
+.brdu-view-section {
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 17px;
+    background: #fff;
+    border: 1px solid var(--brdu-border);
+    border-radius: 7px;
+    box-shadow: 0 1px 4px rgba(20,45,75,.04);
+}
+
+.brdu-view-section:last-child {
+    margin-bottom: 0;
+}
+
+.brdu-view-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.brdu-view-section-heading h3 {
+    margin: 0;
+    color: var(--brdu-primary);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* ============================================================
+   9. BRD INFORMATION - 3 ROWS AND 4 FIELDS PER ROW
+   KEY : VALUE SIDE BY SIDE
+   ============================================================ */
+
+.brdu-view-modal .brdu-information-layout {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 22px;
+    row-gap: 20px;
+    width: 100%;
+    align-items: start;
+}
+
+/* Allow generated BRD fields to participate in the parent grid */
+.brdu-view-modal #brduBrdInformation {
+    display: contents;
+}
+
+/* Regular BRD fields: KEY : VALUE */
+.brdu-view-modal #brduBrdInformation .brdu-detail-item {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Regular field labels */
+.brdu-view-modal #brduBrdInformation .brdu-detail-item label {
+    display: inline;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    color: #718096;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+/* Regular field values */
+.brdu-view-modal #brduBrdInformation .brdu-detail-item strong {
+    display: inline;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: #263b53;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Description and Requirement Details: also KEY : VALUE */
+.brdu-view-modal .brdu-information-layout .brdu-view-full-detail {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Description and Requirement labels */
+.brdu-view-modal .brdu-view-full-detail-heading {
+    display: inline;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    color: #718096;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .3px;
+}
+
+/* Description and Requirement values */
+.brdu-view-modal .brdu-view-full-detail .brdu-view-description {
+    display: inline;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.brdu-view-modal .brdu-view-full-detail .brdu-view-description p {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    color: #263b53;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Loading message */
+.brdu-view-modal #brduBrdInformation > .brdu-table-message {
+    grid-column: 1 / -1;
+    padding: 15px 0 !important;
+    text-align: left;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+    .brdu-view-modal .brdu-information-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 20px;
+        row-gap: 18px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 430px) {
+    .brdu-view-modal .brdu-information-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   11. ASSIGNMENT HISTORY
+   ============================================================ */
+
+.brdu-view-history-group {
+    margin-bottom: 14px;
+    padding: 13px;
+    border: 1px solid #dce6f0;
+    border-left: 4px solid var(--brdu-accent);
+    border-radius: 5px;
+    background: #f8fafc;
+}
+
+.brdu-view-history-group:last-child {
+    margin-bottom: 0;
+}
+
+.brdu-view-history-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.brdu-view-history-title strong {
+    color: var(--brdu-primary);
+    font-size: 12px;
+}
+
+.brdu-view-history-title span {
+    color: var(--brdu-muted);
+    font-size: 10px;
+}
+
+.brdu-view-history-item {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.brdu-view-history-item div {
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid #e2eaf2;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.brdu-view-history-item label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--brdu-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.brdu-view-history-item strong {
+    display: block;
+    color: #34445a;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   12. DOCUMENTS IN COMPLETE VIEW
+   ============================================================ */
+
+.brdu-view-document-name {
+    display: block;
+    max-width: 350px;
+    color: #34445a;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.brdu-view-document-meta {
+    display: block;
+    margin-top: 4px;
+    color: var(--brdu-muted);
+    font-size: 10px;
+}
+
+.brdu-view-document-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 29px;
+    padding: 6px 11px;
+    border: 1px solid #b7d8f2;
+    border-radius: 4px;
+    background: #e8f3fc;
+    color: #1265a0;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.brdu-view-document-action:hover {
+    background: #d8ebfa;
+    color: #0d4f80;
+}
+
+/* ============================================================
+   13. PROGRESS AND BRD STATUS
+   ============================================================ */
+
+.brdu-view-progress {
+    display: inline-block;
+    min-width: 48px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #e4f0ff;
+    color: #2162a0;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.brdu-view-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 12px;
+    background: #edf2f7;
+    color: #46566b;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.brdu-view-status.in-progress,
+.brdu-view-status.analysis,
+.brdu-view-status.uat {
+    background: #e4f0ff;
+    color: #2162a0;
+}
+
+.brdu-view-status.completed,
+.brdu-view-status.deployed {
+    background: #def4e8;
+    color: #187348;
+}
+
+.brdu-view-status.on-hold,
+.brdu-view-status.blocked {
+    background: #fff1d6;
+    color: #946200;
+}
+
+.brdu-view-status.cancelled,
+.brdu-view-status.closed {
+    background: #ffe5e5;
+    color: #b52e2e;
+}
+
+/* ============================================================
+   14. COMMON DOCUMENT LIST
+   ============================================================ */
+
+.brdu-documents-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--brdu-muted);
+    font-size: 12px;
+}
+
+.brdu-document-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--brdu-border);
+    border-radius: 5px;
+}
+
+.brdu-document-name {
+    overflow-wrap: anywhere;
+    color: #34445a;
+}
+
+.brdu-document-view {
+    padding: 5px 10px;
+    border: 1px solid #c6e0f4;
+    border-radius: 4px;
+    background: #e8f3fc;
+    color: #1265a0;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ============================================================
+   15. HISTORY DETAILS
+   ============================================================ */
+
+.brdu-history-details {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid var(--brdu-border);
+    border-radius: 6px;
+    background: #f8fafc;
+}
+
+.brdu-history-details h4 {
+    margin: 15px 0 7px;
+    color: var(--brdu-primary);
+    font-size: 13px;
+}
+
+.brdu-history-details p {
+    margin: 0;
+    color: #46566b;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+/* ============================================================
+   16. SEPARATE BRD DOCUMENTS MODAL
+   ============================================================ */
+
+.brdu-documents-modal {
+    width: 1100px;
+    max-width: 96%;
+    max-height: 90vh;
+}
+
+.brdu-documents-modal .brdu-modal-body {
+    background: #f5f8fc;
+    overflow-x: auto;
+}
+
+.brdu-documents-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    padding: 13px 15px;
+    border: 1px solid #cfe2f3;
+    border-radius: 6px;
+    background: #eaf4fc;
+}
+
+.brdu-documents-info > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brdu-documents-info-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    background: #d4e9f9;
+    color: #1265a0;
+    font-size: 20px;
+}
+
+.brdu-documents-info strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--brdu-primary);
+    font-size: 13px;
+}
+
+.brdu-documents-info p {
+    margin: 0;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.brdu-documents-table {
+    min-width: 900px;
+}
+
+.brdu-documents-table th {
+    padding: 12px;
+}
+
+.brdu-documents-table td {
+    padding: 12px;
+    white-space: nowrap;
+}
+
+.brdu-document-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 65px;
+    min-height: 31px;
+    padding: 7px 15px;
+    border: 1px solid #1265a0;
+    border-radius: 5px;
+    background: #1675b9;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.brdu-document-open:hover {
+    background: var(--brdu-primary);
+    border-color: var(--brdu-primary);
+}
+
+.brdu-document-open:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* ============================================================
+   17. DAILY UPDATE FULL-SCREEN MODAL
+   ============================================================ */
+
+
+/* ============================================================
+   17. DAILY UPDATE - RESPONSIVE POPUP MODAL
+   ============================================================ */
+
+.brdu-update-overlay {
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.brdu-update-modal {
+    width: 100%;
+    max-width: 1050px;
+    height: auto;
+    max-height: 90vh;
+    margin: auto;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .30);
+}
+
+.brdu-update-header {
+    padding: 15px 22px;
+}
+
+.brdu-update-body {
+    min-height: 0;
+    max-height: calc(90vh - 140px);
+    overflow-y: auto;
+    padding: 18px 22px;
+    background: #f5f8fc;
+}
+
+/* Keep header and footer visible */
+.brdu-update-modal .brdu-modal-header,
+.brdu-update-modal .brdu-update-footer {
+    flex-shrink: 0;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .brdu-update-overlay {
+        padding: 15px;
+    }
+
+    .brdu-update-modal {
+        max-width: 760px;
+        max-height: 92vh;
+    }
+
+    .brdu-update-body {
+        max-height: calc(92vh - 135px);
+        padding: 15px;
+    }
+}
+
+/* Mobile popup */
+@media (max-width: 700px) {
+    .brdu-update-overlay {
+        padding: 10px;
+        align-items: center;
+    }
+
+    .brdu-update-modal {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 94vh;
+        border-radius: 9px;
+    }
+
+    .brdu-update-header {
+        padding: 12px 14px;
+    }
+
+    .brdu-update-body {
+        max-height: calc(94vh - 135px);
+        padding: 12px;
+    }
+
+    .brdu-update-footer {
+        padding: 11px 12px;
+    }
+}
+
+/* Very small mobile screens */
+@media (max-width: 430px) {
+    .brdu-update-overlay {
+        padding: 6px;
+    }
+
+    .brdu-update-modal {
+        max-height: 96vh;
+        border-radius: 7px;
+    }
+
+    .brdu-update-body {
+        max-height: calc(96vh - 130px);
+        padding: 9px;
+    }
+
+    .brdu-update-header h2 {
+        font-size: 15px;
+    }
+
+    .brdu-update-header p {
+        font-size: 10px;
+    }
+}
+
+
+/* ============================================================
+   18. DAILY UPDATE FORM SECTIONS
+   ============================================================ */
+
+.brdu-form-section {
+    margin-bottom: 18px;
+    padding: 17px;
+    border: 1px solid var(--brdu-border);
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(20,45,75,.04);
+}
+
+.brdu-form-section:last-child {
+    margin-bottom: 0;
+}
+
+.brdu-form-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.brdu-section-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--brdu-primary);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.brdu-form-section-heading h3 {
+    margin: 0 0 3px;
+    color: var(--brdu-primary);
+    font-size: 15px;
+}
+
+.brdu-form-section-heading p {
+    margin: 0;
+    color: var(--brdu-muted);
+    font-size: 11px;
+}
+
+/* ============================================================
+   19. DAILY UPDATE FORM GRID
+   ============================================================ */
+
+.brdu-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 5px;
+    align-items: start;
+}
+
+.brdu-brd-details-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.brdu-form-grid .brdu-field {
+    min-width: 0;
+}
+
+.brdu-field-full {
+    grid-column: 1 / -1;
+}
+
+.brdu-form-grid .brdu-field input,
+.brdu-form-grid .brdu-field select,
+.brdu-form-grid .brdu-field textarea {
+    box-sizing: border-box;
+}
+
+.brdu-form-grid .brdu-field input[readonly] {
+    background: #f1f5f9;
+    color: #475569;
+    cursor: default;
+}
+
+.brdu-form-grid .brdu-field input[type="file"] {
+    height: auto;
+    min-height: 37px;
+    padding: 6px 8px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.brdu-field-help {
+    display: block;
+    margin-top: 6px;
+    color: var(--brdu-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.required {
+    color: var(--brdu-danger);
+    font-weight: 700;
+}
+
+/* ============================================================
+   20. SELECTED FILE LIST
+   ============================================================ */
+
+.brdu-selected-files {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.brdu-selected-file {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 9px;
+    border: 1px solid #d8e5f0;
+    border-radius: 5px;
+    background: #f5f9fd;
+    color: #34445a;
+    font-size: 11px;
+}
+
+.brdu-selected-file-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.brdu-selected-file-size {
+    flex-shrink: 0;
+    color: var(--brdu-muted);
+    font-size: 10px;
+}
+
+/* ============================================================
+   21. DAILY UPDATE FOOTER
+   ============================================================ */
+
+.brdu-update-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 24px;
+    background: #f8fafc;
+    border-top: 1px solid var(--brdu-border);
+}
+
+.brdu-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.brdu-update-footer #saveBrduUpdate {
+    min-width: 125px;
+    min-height: 39px;
+    background: #1675b9;
+    border-color: #1675b9;
+}
+
+.brdu-save-message {
+    color: var(--brdu-muted);
+    font-size: 12px;
+}
+
+.brdu-save-message.error {
+    color: var(--brdu-danger);
+}
+
+.brdu-save-message.success {
+    color: var(--brdu-success);
+}
+
+/* ============================================================
+   22. TABLET RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1100px) {
+
+    .brdu-filter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .brdu-brd-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .brdu-view-modal .brdu-information-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 24px;
+        row-gap: 20px;
+    }
+
+}
+
+/* ============================================================
+   23. SMALL TABLET RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+    .brdu-view-modal {
+        width: 100%;
+    }
+
+    .brdu-view-history-item {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* ============================================================
+   24. MOBILE RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 700px) {
+
+    .brdu-page {
+        padding: 10px;
+    }
+
+    .brdu-page-header {
+        align-items: flex-start;
+    }
+
+    .brdu-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .brdu-grid-heading,
+    .brdu-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .brdu-form-grid,
+    .brdu-brd-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brdu-field-full {
+        grid-column: auto;
+    }
+
+    .brdu-update-body {
+        padding: 10px;
+    }
+
+    .brdu-form-section {
+        padding: 12px;
+    }
+
+    .brdu-update-footer {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 12px;
+    }
+
+    .brdu-footer-actions {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .brdu-modal-overlay {
+        padding: 0;
+    }
+
+    .brdu-modal {
+        height: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+
+    .brdu-view-body {
+        padding: 10px;
+    }
+
+    .brdu-view-section {
+        padding: 12px;
+    }
+
+    .brdu-view-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .brdu-view-history-item {
+        grid-template-columns: 1fr;
+    }
+
+    .brdu-view-history-title {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .brdu-documents-info {
+        align-items: flex-start;
+    }
+
+    .brdu-documents-modal {
+        max-width: 100%;
+    }
+
+}
+
+/* ============================================================
+   25. SMALL MOBILE
+   ============================================================ */
+
+@media (max-width: 430px) {
+
+    .brdu-filter-grid,
+    .brdu-view-modal .brdu-information-layout,
+    .brdu-form-grid,
+    .brdu-brd-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brdu-filter-actions {
+        justify-content: stretch;
+    }
+
+    .brdu-filter-actions .brdu-btn {
+        flex: 1;
+    }
+
+    .brdu-page-header h2 {
+        font-size: 20px;
+    }
+
+    .brdu-modal-header {
+        padding: 13px;
+    }
+
+    .brdu-modal-header h2 {
+        font-size: 16px;
+    }
+
+    .brdu-modal-footer {
+        padding: 10px;
+    }
+
+    .brdu-footer-actions .brdu-btn {
+        flex: 1;
+    }
+
+}
+/* ============================================================
+   ASSIGNMENT STATUS HISTORY
+   Flat layout - without separate assignment boxes
+   ============================================================ */
+
+.brdu-assignment-history-item {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid #d8e1eb;
+    background: transparent;
+    box-shadow: none;
+}
+
+.brdu-assignment-history-field {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+}
+
+.brdu-assignment-history-field label {
+    display: inline;
+    margin: 0;
+    color: #718096;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.brdu-assignment-history-field strong {
+    display: inline;
+    min-width: 0;
+    color: #263445;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.brdu-assignment-history-remarks {
+    grid-column: span 2;
+}
+
+@media (max-width: 900px) {
+    .brdu-assignment-history-item {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .brdu-assignment-history-item {
+        grid-template-columns: 1fr;
+    }
+
+    .brdu-assignment-history-remarks {
+        grid-column: span 1;
+    }
+}
+.brdu-selected-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    margin-top: 7px;
+    background: #f1f5f9;
+    border: 1px solid #dbe3ec;
+    border-radius: 6px;
+}
+
+.brdu-selected-file-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    color: #263548;
+}
+
+.brdu-selected-file-size {
+    font-size: 12px;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.brdu-remove-selected-file {
+    border: 1px solid #dc2626;
+    background: #fff;
+    color: #dc2626;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.brdu-remove-selected-file:hover {
+    background: #dc2626;
+    color: #fff;
+}

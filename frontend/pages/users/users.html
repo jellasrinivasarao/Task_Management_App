@@ -1,0 +1,299 @@
+
+{% extends "common/base.html" %}
+
+{% block title %}User Management | Task Management{% endblock %}
+
+{% block header_title %}User Management{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/users/users.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="users-page">
+
+    <!-- Page Heading -->
+    <section class="users-heading">
+        <div>
+            <h1>User Management</h1>
+            <p>Manage application users, roles and SPOC assignments.</p>
+        </div>
+
+        <button type="button"
+                class="btn-primary"
+                id="addUserButton"
+                data-permission-page="USER_MGMT"
+                data-permission-action="can_add">
+            <span>＋</span> Add New User
+        </button>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="user-summary-grid">
+
+        <div class="user-summary-card total-card">
+            <div class="summary-icon">👥</div>
+            <div>
+                <span>Total Users</span>
+                <strong id="totalUsersCount">0</strong>
+            </div>
+        </div>
+
+        <div class="user-summary-card active-card">
+            <div class="summary-icon">✓</div>
+            <div>
+                <span>Active Users</span>
+                <strong id="activeUsersCount">0</strong>
+            </div>
+        </div>
+
+        <div class="user-summary-card inactive-card">
+            <div class="summary-icon">⊘</div>
+            <div>
+                <span>Inactive Users</span>
+                <strong id="inactiveUsersCount">0</strong>
+            </div>
+        </div>
+
+        <div class="user-summary-card role-card">
+            <div class="summary-icon">▤</div>
+            <div>
+                <span>Assigned Roles</span>
+                <strong id="assignedRolesCount">0</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- User List -->
+    <section class="users-list-card">
+
+        <div class="users-list-header">
+            <div>
+                <h2>Application Users</h2>
+                <p>View and manage registered users.</p>
+            </div>
+
+            <button type="button"
+                    class="btn-outline"
+                    id="refreshUsersButton"
+                    data-permission-page="USER_MGMT"
+                    data-permission-action="can_view">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="users-toolbar">
+
+            <div class="user-search">
+                <span>⌕</span>
+                <input type="search"
+                       id="userSearch"
+                       placeholder="Search username, name or email..."
+                       data-permission-page="USER_MGMT"
+                       data-permission-action="can_view">
+            </div>
+
+            <select id="roleFilter"
+                    data-permission-page="USER_MGMT"
+                    data-permission-action="can_view">
+                <option value="">All Roles</option>
+            </select>
+
+            <select id="statusFilter"
+                    data-permission-page="USER_MGMT"
+                    data-permission-action="can_view">
+                <option value="">All Statuses</option>
+                <option value="1">Active</option>
+                <option value="0">Inactive</option>
+            </select>
+
+        </div>
+
+        <div id="usersLoading" class="users-message">
+            Loading users...
+        </div>
+
+        <div id="usersError"
+             class="users-message error-message"
+             hidden></div>
+
+        <div id="usersEmpty" class="users-message" hidden>
+            No users found.
+        </div>
+
+        <!-- Responsive User Table -->
+        <div class="users-table-wrapper"
+             id="usersTableWrapper"
+             hidden>
+
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email ID</th>
+                        <th>Role</th>
+                        <th>SPOC</th>
+                        <th>Status</th>
+                        <th>Created Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="users-list-footer">
+            <span id="usersRecordCount">Showing 0 users</span>
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =====================================================
+     ADD / EDIT USER MODAL
+===================================================== -->
+
+<div class="user-modal-overlay" id="userModal" hidden>
+
+    <div class="user-modal">
+
+        <div class="user-modal-header">
+
+            <div>
+                <h2 id="userModalTitle">Create New User</h2>
+                <p id="userModalSubtitle">
+                    Enter the user information below.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="modal-close-button"
+                    id="closeUserModal"
+                    aria-label="Close">
+                ×
+            </button>
+
+        </div>
+
+        <form id="userForm" autocomplete="off">
+
+            <input type="hidden" id="editUserId">
+
+            <div class="user-form-grid">
+
+                <div class="user-form-group">
+                    <label for="username">Username <span>*</span></label>
+                    <input type="text"
+                           id="username"
+                           maxlength="100"
+                           required
+                           placeholder="Enter username">
+                </div>
+
+                <div class="user-form-group">
+                    <label for="fullName">Full Name <span>*</span></label>
+                    <input type="text"
+                           id="fullName"
+                           maxlength="150"
+                           required
+                           placeholder="Enter full name">
+                </div>
+
+                <div class="user-form-group">
+                    <label for="email">Email ID <span>*</span></label>
+                    <input type="email"
+                           id="email"
+                           maxlength="254"
+                           required
+                           autocomplete="email"
+                           placeholder="Enter email address">
+                    <small>Enter a valid, unique email address.</small>
+                </div>
+
+                <div class="user-form-group">
+                    <label for="userPassword">
+                        Password <span id="passwordRequired">*</span>
+                    </label>
+                    <input type="password"
+                           id="userPassword"
+                           minlength="8"
+                           placeholder="Minimum 8 characters">
+                    <small id="passwordHelp">
+                        Minimum 8 characters.
+                    </small>
+                </div>
+
+                <div class="user-form-group">
+                    <label for="userRole">
+                        Application Role <span>*</span>
+                    </label>
+                    <select id="userRole" required>
+                        <option value="">Select Role</option>
+                    </select>
+                </div>
+
+                <div class="user-form-group full-width"
+                     id="spocFieldGroup"
+                     hidden>
+
+                    <label for="userSpoc">
+                        Map SPOC <span>*</span>
+                    </label>
+
+                    <select id="userSpoc">
+                        <option value="">Select SPOC</option>
+                    </select>
+
+                    <small>
+                        SPOC mapping is mandatory for the SPOC role.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div id="userFormMessage"
+                 class="form-message"
+                 hidden></div>
+
+            <div class="user-modal-footer">
+
+                <button type="button"
+                        class="btn-outline"
+                        id="cancelUserButton">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="saveUserButton"
+                        data-permission-page="USER_MGMT"
+                        data-permission-action="can_add">
+                    Save User
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/users/users.js') }}"></script>
+{% endblock %}

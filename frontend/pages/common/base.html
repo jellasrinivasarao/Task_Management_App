@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Task Management Application{% endblock %}</title>
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/common/layout.css') }}">
+
+    <style>
+        /* Hide restricted controls */
+        .permission-hidden {
+            display: none !important;
+        }
+
+        /* Prevent restricted controls from flashing before permissions load */
+        body.permission-pending [data-permission-page] {
+            visibility: hidden !important;
+        }
+    </style>
+
+    {% block page_css %}{% endblock %}
+</head>
+
+<body class="permission-pending">
+
+<div class="app-shell">
+
+    <!-- Application Header -->
+    <header class="app-header">
+
+        <div class="header-brand">
+            <div class="brand-symbol">TM</div>
+
+            <div class="brand-details">
+                <span class="brand-name">Task Management</span>
+                <span class="brand-caption">Daily Update Application</span>
+            </div>
+        </div>
+
+        <button type="button"
+                class="sidebar-toggle"
+                id="sidebarToggle"
+                aria-label="Toggle navigation">
+            ☰
+        </button>
+
+        <div class="header-title">
+            {% block header_title %}Application Home{% endblock %}
+        </div>
+
+        <div class="header-right">
+
+            <div class="header-user-avatar" id="userAvatar">U</div>
+
+            <div class="header-user-details">
+                <span id="headerUserName">Loading...</span>
+                <small id="headerUserRole"></small>
+            </div>
+
+            <button type="button"
+                    class="logout-button"
+                    id="logoutButton">
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- Main Application Area -->
+    <div class="app-body">
+
+        <!-- Mobile Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Common Sidebar -->
+        <aside class="app-sidebar" id="appSidebar">
+
+            <div class="sidebar-heading">
+                <span>WORKSPACE</span>
+            </div>
+
+            <nav class="sidebar-navigation" id="sidebarNavigation">
+
+                <!-- Home is available to authenticated users -->
+                <a href="/home"
+                   class="sidebar-link home-link"
+                   data-page-url="/home">
+
+                    <span class="menu-icon">⌂</span>
+                    <span class="menu-label">Home</span>
+
+                </a>
+
+                <!-- Role-based pages are loaded dynamically -->
+                <div id="dynamicSidebarMenu">
+
+                    <div class="sidebar-loading">
+                        Loading navigation...
+                    </div>
+
+                </div>
+
+            </nav>
+
+            <div class="sidebar-footer">
+
+                <span class="sidebar-footer-indicator"></span>
+                <span>Application Workspace</span>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="app-main-content" id="appMainContent">
+
+            <div class="page-content">
+
+                {% block content %}{% endblock %}
+
+            </div>
+
+            <footer class="app-footer">
+
+                <span>
+                    Task Management &amp; Daily Update Application
+                </span>
+
+                <span>
+                    © 2026 All Rights Reserved
+                </span>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Common application JavaScript -->
+<script src="{{ url_for('static', filename='js/common/layout.js') }}"></script>
+
+<!-- Individual page JavaScript -->
+{% block page_js %}{% endblock %}
+
+</body>
+</html>

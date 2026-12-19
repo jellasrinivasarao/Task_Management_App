@@ -1,0 +1,836 @@
+
+{% extends "common/base.html" %}
+
+{% block title %}BRD Management | Task Management{% endblock %}
+{% block header_title %}BRD Management{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/brd/brd.css') }}?v=20261216">
+{% endblock %}
+
+{% block content %}
+
+<div class="brd-page"
+     id="brdPage"
+     data-permission-page="BRD"
+     data-can-view="{{ 'true' if permissions.canView else 'false' }}"
+     data-can-add="{{ 'true' if permissions.canAdd else 'false' }}"
+     data-can-edit="{{ 'true' if permissions.canEdit else 'false' }}"
+     data-can-delete="{{ 'true' if permissions.canDelete else 'false' }}"
+     data-can-approve="{{ 'true' if permissions.canApprove else 'false' }}"
+     data-can-upload="{{ 'true' if permissions.canUpload else 'false' }}"
+     data-can-download="{{ 'true' if permissions.canDownload else 'false' }}">
+
+    <!-- PAGE HEADER -->
+    <div class="brd-page-header">
+        <div class="brd-page-heading">
+            <h2>BRD Management</h2>
+            <p>Create, assign, view and manage Business Requirement Documents.</p>
+        </div>
+
+        <button type="button"
+                class="brd-btn brd-btn-primary"
+                id="addBrdButton">
+            <span class="brd-btn-icon">＋</span>
+            Create New BRD
+        </button>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <section class="brd-summary-grid">
+
+        <article class="brd-summary-card blue">
+            <span class="brd-summary-icon">▤</span>
+            <div>
+                <span class="brd-summary-label">Total BRDs</span>
+                <strong id="totalBrdsCount">0</strong>
+            </div>
+        </article>
+
+        <article class="brd-summary-card orange">
+            <span class="brd-summary-icon">◷</span>
+            <div>
+                <span class="brd-summary-label">Pending</span>
+                <strong id="pendingBrdsCount">0</strong>
+            </div>
+        </article>
+
+        <article class="brd-summary-card purple">
+            <span class="brd-summary-icon">↻</span>
+            <div>
+                <span class="brd-summary-label">In Progress</span>
+                <strong id="inProgressBrdsCount">0</strong>
+            </div>
+        </article>
+
+        <article class="brd-summary-card green">
+            <span class="brd-summary-icon">✓</span>
+            <div>
+                <span class="brd-summary-label">Completed</span>
+                <strong id="completedBrdsCount">0</strong>
+            </div>
+        </article>
+
+        <article class="brd-summary-card red">
+            <span class="brd-summary-icon">!</span>
+            <div>
+                <span class="brd-summary-label">Overdue</span>
+                <strong id="overdueBrdsCount">0</strong>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- FILTER PANEL -->
+    <section class="brd-panel brd-filter-panel">
+
+        <div class="brd-panel-heading">
+            <div>
+                <h3>Filter BRDs</h3>
+                <p>Search and narrow down the BRD records.</p>
+            </div>
+
+            <span class="brd-total-records" id="brdTotalRecords">
+                0 Records
+            </span>
+        </div>
+
+        <div class="brd-filter-grid">
+
+            <div class="brd-field">
+                <label for="brdSearch">Search</label>
+                <input type="search"
+                       id="brdSearch"
+                       placeholder="Search BRD code or title">
+            </div>
+
+            <div class="brd-field">
+                <label for="brdPriorityFilter">Priority</label>
+                <select id="brdPriorityFilter">
+                    <option value="">All Priorities</option>
+                </select>
+            </div>
+
+            <div class="brd-field">
+                <label for="brdStatusFilter">Status</label>
+                <select id="brdStatusFilter">
+                    <option value="">All Statuses</option>
+                </select>
+            </div>
+
+            <div class="brd-field">
+                <label for="brdSpocFilter">Assigned SPOC</label>
+                <select id="brdSpocFilter">
+                    <option value="">All SPOCs</option>
+                </select>
+            </div>
+
+            <div class="brd-field">
+                <label for="brdStateFilter">State</label>
+                <select id="brdStateFilter">
+                    <option value="">All States</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="brd-filter-actions">
+
+            <button type="button"
+                    class="brd-btn brd-btn-primary"
+                    id="searchBrdsButton">
+                Search
+            </button>
+
+            <button type="button"
+                    class="brd-btn brd-btn-light"
+                    id="resetBrdFiltersButton">
+                Reset
+            </button>
+
+            <button type="button"
+                    class="brd-btn brd-btn-outline"
+                    id="refreshBrdsButton">
+                ↻ Refresh
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- BRD RECORDS -->
+    <section class="brd-panel brd-list-panel">
+
+        <div class="brd-panel-heading">
+            <div>
+                <h3>BRD Records</h3>
+                <p>Available business requirement documents.</p>
+            </div>
+
+            <span class="brd-record-count" id="brdRecordInfo">
+                Showing 0 BRDs
+            </span>
+        </div>
+
+        <div id="brdsLoading"
+             class="brd-state-message brd-loading"
+             hidden>
+            Loading records...
+        </div>
+
+        <div id="brdsError"
+             class="brd-state-message brd-error"
+             hidden>
+        </div>
+
+        <div id="brdsEmpty"
+             class="brd-state-message brd-empty"
+             hidden>
+            No BRD records found.
+        </div>
+
+        <div class="brd-table-wrapper" id="brdsTableWrapper">
+
+            <table class="brd-table" id="brdsTable">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>BRD Code</th>
+                        <th>BRD Title</th>
+                        <th>State</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Assigned SPOCs</th>
+                        <th>Created Date</th>
+                        <th class="brd-actions-column">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="brdsTableBody">
+                    <tr>
+                        <td colspan="10" class="brd-table-placeholder">
+                            Loading records...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="brd-pagination">
+
+            <span id="brdPageInfo">Page 1</span>
+
+            <div class="brd-pagination-actions">
+
+                <button type="button"
+                        class="brd-btn brd-btn-light"
+                        id="brdPreviousPage"
+                        disabled>
+                    Previous
+                </button>
+
+                <button type="button"
+                        class="brd-btn brd-btn-primary"
+                        id="brdNextPage"
+                        disabled>
+                    Next
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =====================================================
+     CREATE / EDIT BRD MODAL
+===================================================== -->
+
+<div class="brd-modal-overlay" id="brdModal" hidden>
+
+    <div class="brd-modal brd-modal-large"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="brdModalTitle">
+
+        <div class="brd-modal-header">
+
+            <div>
+                <h2 id="brdModalTitle">Create New BRD</h2>
+                <p id="brdModalSubtitle">
+                    Enter the business requirement details.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="brd-modal-close"
+                    id="closeBrdModal"
+                    aria-label="Close">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="brdForm" enctype="multipart/form-data">
+
+            <div class="brd-modal-body">
+
+                <input type="hidden"
+                       id="editBrdId"
+                       name="brd_id">
+
+                <!-- BRD INFORMATION -->
+                <section class="brd-form-section">
+
+                    <h3>BRD Information</h3>
+
+                    <div class="brd-form-grid">
+
+                        <div class="brd-field">
+                            <label for="brdTitle">
+                                BRD Title <span>*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="brdTitle"
+                                   name="brd_title"
+                                   maxlength="250"
+                                   required
+                                   placeholder="Enter BRD title">
+                        </div>
+
+                        <div class="brd-field">
+                            <label for="brdState">
+                                State <span>*</span>
+                            </label>
+
+                            <select id="brdState"
+                                    name="state_id"
+                                    required>
+                                <option value="">Select State</option>
+                            </select>
+                        </div>
+
+                        <div class="brd-field">
+                            <label for="brdProject">
+                                Project <span>*</span>
+                            </label>
+
+                            <select id="brdProject"
+                                    name="project_id"
+                                    required>
+                                <option value="">Select Project</option>
+                            </select>
+                        </div>
+
+                        <div class="brd-field">
+                            <label for="brdPriority">
+                                Priority <span>*</span>
+                            </label>
+
+                            <select id="brdPriority"
+                                    name="priority_id"
+                                    required>
+                                <option value="">Select Priority</option>
+                            </select>
+                        </div>
+
+                        <!-- SEARCHABLE MULTI-SPOC DROPDOWN -->
+                        <div class="brd-field">
+
+                            <label for="brdSpocSearch">
+                                Assign SPOCs <span>*</span>
+                            </label>
+
+                            <div class="brd-spoc-select" id="brdSpocSelect">
+
+                                <button type="button"
+                                        class="brd-spoc-toggle"
+                                        id="brdSpocDropdownToggle"
+                                        aria-expanded="false"
+                                        aria-controls="brdSpocDropdownMenu">
+
+                                    <span id="brdSpocPlaceholder">
+                                        Select SPOCs
+                                    </span>
+
+                                    <span class="brd-spoc-arrow">▾</span>
+
+                                </button>
+
+                                <div class="brd-spoc-dropdown"
+                                     id="brdSpocDropdownMenu"
+                                     hidden>
+
+                                    <div class="brd-spoc-search-wrap">
+                                        <input type="search"
+                                               id="brdSpocSearch"
+                                               placeholder="Search SPOCs...">
+                                    </div>
+
+                                    <div class="brd-spoc-options"
+                                         id="brdSpocOptions">
+                                    </div>
+
+                                    <div class="brd-spoc-no-results"
+                                         id="brdSpocNoResults"
+                                         hidden>
+                                        No SPOCs found.
+                                    </div>
+
+                                </div>
+
+                                <div class="brd-spoc-selected"
+                                     id="brdSpocSelected">
+                                </div>
+
+                                <select id="brdSpocIds"
+                                        name="spoc_ids"
+                                        multiple
+                                        hidden>
+                                </select>
+
+                            </div>
+
+                            <small class="brd-help-text">
+                                Search and select multiple SPOCs.
+                            </small>
+
+                        </div>
+
+                        <div class="brd-field">
+
+                            <label for="brdDescription">
+                                Description
+                            </label>
+
+                            <textarea id="brdDescription"
+                                      name="description"
+                                      rows="3"
+                                      placeholder="Enter BRD description"></textarea>
+
+                        </div>
+
+                        <div class="brd-field">
+
+                            <label for="brdRequirementDetails">
+                                Requirement Details
+                            </label>
+
+                            <textarea id="brdRequirementDetails"
+                                      name="requirement_details"
+                                      rows="4"
+                                      placeholder="Enter detailed requirements"></textarea>
+
+                        </div>
+
+                        <div class="brd-field">
+
+                            <label for="brdRemarks">
+                                Remarks
+                            </label>
+
+                            <textarea id="brdRemarks"
+                                      name="remarks"
+                                      rows="2"
+                                      placeholder="Enter remarks"></textarea>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- DOCUMENT UPLOAD -->
+                <section class="brd-form-section"
+                         id="brdCreateDocumentSection">
+
+                    <h3>BRD Documents</h3>
+
+                    <div class="brd-document-upload-panel">
+
+                        <div class="brd-upload-instructions">
+
+                            <strong>Upload supporting documents</strong>
+
+                            <span>
+                                Allowed formats: PDF, DOC, DOCX, XLS, XLSX.
+                                Maximum 20 MB per file.
+                            </span>
+
+                        </div>
+
+                        <label class="brd-upload-button"
+                               for="brdCreateDocumentFiles">
+                            ＋ Choose Documents
+                        </label>
+
+                        <input type="file"
+                               id="brdCreateDocumentFiles"
+                               multiple
+                               accept=".pdf,.doc,.docx,.xls,.xlsx">
+
+                        <div id="brdCreateSelectedDocuments"
+                             class="brd-selected-documents"
+                             style="display:none;">
+
+                            <h4>Selected Documents</h4>
+
+                            <div id="brdCreateSelectedDocumentsList"></div>
+
+                        </div>
+
+                        <div id="brdEditExistingDocuments" hidden>
+
+                            <h4>Existing Documents</h4>
+
+                            <div id="brdEditExistingDocumentsList"></div>
+
+                        </div>
+
+                        <div class="brd-inline-message"
+                             id="brdCreateDocumentMessage"
+                             aria-live="polite">
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <div class="brd-created-code" id="brdCreatedCode" hidden>
+
+                    <strong>BRD Code:</strong>
+
+                    <span id="brdCreatedCodeValue"></span>
+
+                </div>
+
+                <div class="brd-form-message"
+                     id="brdFormMessage"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
+                </div>
+
+            </div>
+
+            <div class="brd-modal-footer">
+
+                <button type="button"
+                        class="brd-btn brd-btn-light"
+                        id="cancelBrdButton">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="brd-btn brd-btn-primary"
+                        id="saveBrdButton">
+                    Save BRD
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     BRD DETAILS MODAL
+===================================================== -->
+
+<div class="brd-modal-overlay" id="brdDetailsModal" hidden>
+
+    <div class="brd-modal brd-modal-xlarge"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="detailBrdTitle">
+
+        <div class="brd-modal-header">
+
+            <div>
+                <h2 id="detailBrdTitle">BRD Details</h2>
+
+                <p>
+                    BRD Code:
+                    <strong id="detailBrdCode">-</strong>
+                </p>
+            </div>
+
+            <button type="button"
+                    class="brd-modal-close"
+                    id="closeBrdDetailsModal"
+                    aria-label="Close">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="brd-modal-body">
+
+            <!-- OVERVIEW -->
+            <section class="brd-detail-section">
+
+                <div class="brd-detail-heading">
+
+                    <h3>BRD Overview</h3>
+
+                    <span class="brd-status-badge default"
+                          id="detailBrdStatus">
+                        -
+                    </span>
+
+                </div>
+
+                <div class="brd-details-grid">
+
+                    <div class="brd-detail-item">
+                        <span>State</span>
+                        <strong id="detailBrdState">-</strong>
+                    </div>
+
+                    <div class="brd-detail-item">
+                        <span>Project</span>
+                        <strong id="detailBrdProject">-</strong>
+                    </div>
+
+                    <div class="brd-detail-item">
+                        <span>Priority</span>
+                        <strong id="detailBrdPriority">-</strong>
+                    </div>
+
+                    <div class="brd-detail-item">
+                        <span>Status</span>
+                        <strong id="detailBrdStatusText">-</strong>
+                    </div>
+
+                    <div class="brd-detail-item">
+                        <span>Progress</span>
+                        <strong id="detailBrdProgress">-</strong>
+                    </div>
+
+                    <div class="brd-detail-item">
+                        <span>Created By</span>
+                        <strong id="detailBrdCreatedBy">-</strong>
+                    </div>
+
+                    <div class="brd-detail-item">
+                        <span>Created Date</span>
+                        <strong id="detailBrdCreatedDate">-</strong>
+                    </div>
+
+                </div>
+
+                <div class="brd-detail-description">
+
+                    <span>Description</span>
+
+                    <p id="detailBrdDescription">-</p>
+
+                </div>
+
+                <div class="brd-detail-description">
+
+                    <span>Requirement Details</span>
+
+                    <p id="detailBrdRequirements">-</p>
+
+                </div>
+
+            </section>
+
+            <!-- ASSIGNED SPOCS -->
+            <section class="brd-detail-section">
+
+                <h3>Assigned SPOCs</h3>
+
+                <div class="brd-detail-table-wrap">
+
+                    <table class="brd-detail-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>SPOC</th>
+                                <th>Assigned By</th>
+                                <th>Assigned Date</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detailBrdAssignments">
+                            <tr>
+                                <td colspan="7">No assignment records.</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- DAILY UPDATES -->
+            <section class="brd-detail-section">
+
+                <h3>Daily Updates</h3>
+
+                <div class="brd-detail-table-wrap">
+
+                    <table class="brd-detail-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>SPOC</th>
+                                <th>Update Date</th>
+                                <th>Work Description</th>
+                                <th>Progress</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Attachments</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detailBrdDailyUpdates">
+                            <tr>
+                                <td colspan="8">No daily updates.</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- DOCUMENTS -->
+            <section class="brd-detail-section">
+
+                <h3>Documents</h3>
+
+                <div class="brd-document-list"
+                     id="detailBrdDocuments">
+
+                    <div class="brd-details-empty-message">
+                        No documents available.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- STATUS HISTORY -->
+            <section class="brd-detail-section">
+
+                <h3>Status History</h3>
+
+                <div class="brd-detail-table-wrap">
+
+                    <table class="brd-detail-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Previous Status</th>
+                                <th>New Status</th>
+                                <th>Updated By</th>
+                                <th>Updated Date</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detailBrdStatusHistory">
+                            <tr>
+                                <td colspan="6">No status history.</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- ASSIGNMENT HISTORY -->
+            <section class="brd-detail-section">
+
+                <h3>Assignment History</h3>
+
+                <div class="brd-detail-table-wrap">
+
+                    <table class="brd-detail-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>SPOC</th>
+                                <th>Action</th>
+                                <th>Changed By</th>
+                                <th>Changed Date</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="detailBrdAssignmentHistory">
+                            <tr>
+                                <td colspan="6">No assignment history.</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <div class="brd-modal-footer">
+
+            <button type="button"
+                    class="brd-btn brd-btn-primary"
+                    id="exportBrdDetailsPdfButton">
+                <i class="fas fa-file-pdf"></i>
+                Export PDF
+            </button>
+
+            <button type="button"
+                    class="brd-btn brd-btn-light"
+                    id="closeBrdDetailsButton">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- TOAST NOTIFICATIONS -->
+<div class="brd-toast-container"
+     id="brdToastContainer"
+     aria-live="polite"
+     aria-atomic="true">
+</div>
+
+{% endblock %}
+
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/brd/brd.js') }}?v=20261216"
+        defer></script>
+{% endblock %}

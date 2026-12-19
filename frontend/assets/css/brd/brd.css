@@ -1,0 +1,1787 @@
+
+/* =========================================================
+   BRD MANAGEMENT - COMPLETE STYLESHEET
+   File: static/css/brd/brd.css
+   HTML: templates/brd/brd.html
+========================================================= */
+
+/* =========================================================
+   1. BASE AND RESET
+========================================================= */
+
+.brd-page,
+.brd-page *,
+.brd-modal-overlay,
+.brd-modal-overlay *,
+.brd-toast-container,
+.brd-toast-container * {
+    box-sizing: border-box;
+}
+
+.brd-page {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 20px 24px;
+    color: #1e293b;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.brd-page button,
+.brd-modal-overlay button,
+.brd-page input,
+.brd-page select,
+.brd-modal-overlay input,
+.brd-modal-overlay select,
+.brd-modal-overlay textarea {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.brd-page button,
+.brd-modal-overlay button {
+    cursor: pointer;
+}
+
+.brd-page input,
+.brd-page select,
+.brd-page textarea,
+.brd-modal-overlay input,
+.brd-modal-overlay select,
+.brd-modal-overlay textarea {
+    max-width: 100%;
+}
+
+.brd-page input:focus,
+.brd-page select:focus,
+.brd-page textarea:focus,
+.brd-modal-overlay input:focus,
+.brd-modal-overlay select:focus,
+.brd-modal-overlay textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .13);
+}
+
+.brd-page [hidden],
+.brd-modal-overlay [hidden] {
+    display: none !important;
+}
+
+/* =========================================================
+   2. PAGE HEADER
+========================================================= */
+
+.brd-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.brd-page-heading {
+    min-width: 0;
+}
+
+.brd-page-heading h2 {
+    margin: 0;
+    color: #123b68;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.brd-page-heading p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* =========================================================
+   3. BUTTONS
+========================================================= */
+
+.brd-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 8px 15px;
+    border: 1px solid transparent !important;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none !important;
+    white-space: nowrap;
+    opacity: 1;
+    visibility: visible;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.brd-btn:disabled {
+    opacity: .5 !important;
+    cursor: not-allowed !important;
+}
+
+.brd-btn-primary {
+    color: #fff !important;
+    background: #2563eb !important;
+    border-color: #1d4ed8 !important;
+}
+
+.brd-btn-primary:hover:not(:disabled) {
+    color: #fff !important;
+    background: #1d4ed8 !important;
+    border-color: #1e40af !important;
+}
+
+.brd-btn-light {
+    color: #334155 !important;
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+}
+
+.brd-btn-light:hover:not(:disabled) {
+    color: #123b68 !important;
+    background: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+}
+
+.brd-btn-outline {
+    color: #0f766e !important;
+    background: #fff !important;
+    border-color: #0f766e !important;
+}
+
+.brd-btn-outline:hover:not(:disabled) {
+    color: #fff !important;
+    background: #0f766e !important;
+}
+
+.brd-btn-icon {
+    font-size: 17px;
+    line-height: 1;
+}
+
+/* =========================================================
+   4. SUMMARY CARDS
+========================================================= */
+
+.brd-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.brd-summary-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    min-height: 90px;
+    padding: 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #dbe4ee;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+}
+
+.brd-summary-card::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    content: "";
+}
+
+.brd-summary-card.blue::before { background: #2563eb; }
+.brd-summary-card.orange::before { background: #ea580c; }
+.brd-summary-card.purple::before { background: #9333ea; }
+.brd-summary-card.green::before { background: #16a34a; }
+.brd-summary-card.red::before { background: #dc2626; }
+
+.brd-summary-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    color: #fff;
+    background: #2563eb;
+    border-radius: 9px;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.brd-summary-card.orange .brd-summary-icon { background: #ea580c; }
+.brd-summary-card.purple .brd-summary-icon { background: #9333ea; }
+.brd-summary-card.green .brd-summary-icon { background: #16a34a; }
+.brd-summary-card.red .brd-summary-icon { background: #dc2626; }
+
+.brd-summary-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.brd-summary-label {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.brd-summary-card strong {
+    color: #123b68;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* =========================================================
+   5. PANELS
+========================================================= */
+
+.brd-panel {
+    display: block;
+    min-width: 0;
+    margin-bottom: 20px;
+    padding: 17px;
+    background: #fff;
+    border: 1px solid #dbe4ee;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+}
+
+.brd-filter-panel,
+.brd-list-panel {
+    width: 100%;
+}
+
+.brd-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.brd-panel-heading h3 {
+    margin: 0;
+    color: #123b68;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.brd-panel-heading p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.brd-total-records,
+.brd-record-count {
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   6. FIELD STYLES
+========================================================= */
+
+.brd-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 6px;
+}
+
+.brd-field label {
+    display: block;
+    margin: 0;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.brd-field label span {
+    color: #dc2626;
+}
+
+.brd-field input,
+.brd-field select,
+.brd-field textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 37px;
+    margin: 0;
+    padding: 8px 10px;
+    color: #1e293b;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.brd-field textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.brd-field input::placeholder,
+.brd-field textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+/* =========================================================
+   7. FILTER GRID
+========================================================= */
+
+.brd-filter-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1.3fr 1fr;
+    gap: 16px;
+    align-items: end;
+    width: 100%;
+}
+
+.brd-filter-grid .brd-field {
+    min-width: 0;
+    width: 100%;
+}
+
+.brd-filter-grid .brd-field input,
+.brd-filter-grid .brd-field select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.brd-filter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+/* =========================================================
+   8. BRD TABLE
+========================================================= */
+
+.brd-table-wrapper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+}
+
+.brd-table {
+    width: 100%;
+    min-width: 1100px;
+    margin: 0;
+    border-collapse: collapse;
+    border-spacing: 0;
+    background: #fff;
+}
+
+.brd-table thead th {
+    padding: 12px 10px;
+    color: #fff !important;
+    background: #123b68 !important;
+    border: 1px solid #315779;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.brd-table tbody td {
+    padding: 11px 10px;
+    color: #334155;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.brd-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+}
+
+.brd-table tbody tr:hover td {
+    background: #eff6ff;
+}
+
+.brd-actions-column {
+    min-width: 190px;
+}
+
+.brd-table-placeholder {
+    padding: 24px !important;
+    color: #64748b !important;
+    text-align: center;
+}
+
+/* =========================================================
+   9. GRID ACTION BUTTONS
+========================================================= */
+
+.brd-action-group,
+.brd-actions,
+.brd-table-actions {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.brd-action-group button,
+.brd-actions button,
+.brd-table-actions button,
+.brd-action-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    min-height: 29px;
+    margin: 0;
+    padding: 6px 9px;
+    color: #fff !important;
+    border: 1px solid transparent !important;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    white-space: nowrap;
+}
+
+.brd-action-view,
+.brd-btn-view,
+button[data-action="view"] {
+    color: #fff !important;
+    background: #2563eb !important;
+    border-color: #1d4ed8 !important;
+}
+
+.brd-action-view:hover,
+.brd-btn-view:hover,
+button[data-action="view"]:hover {
+    background: #1d4ed8 !important;
+}
+
+.brd-action-edit,
+.brd-btn-edit,
+button[data-action="edit"] {
+    color: #fff !important;
+    background: #d97706 !important;
+    border-color: #b45309 !important;
+}
+
+.brd-action-edit:hover,
+.brd-btn-edit:hover,
+button[data-action="edit"]:hover {
+    background: #b45309 !important;
+}
+
+.brd-action-deactivate,
+.brd-action-delete,
+.brd-btn-delete,
+button[data-action="deactivate"] {
+    color: #fff !important;
+    background: #dc2626 !important;
+    border-color: #b91c1c !important;
+}
+
+.brd-action-deactivate:hover,
+.brd-action-delete:hover,
+.brd-btn-delete:hover,
+button[data-action="deactivate"]:hover {
+    background: #b91c1c !important;
+}
+
+.brd-action-document,
+.brd-btn-document,
+button[data-action="document"] {
+    color: #fff !important;
+    background: #15803d !important;
+    border-color: #166534 !important;
+}
+
+/* =========================================================
+   10. STATUS BADGES
+========================================================= */
+
+.brd-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 23px;
+    padding: 4px 9px;
+    color: #475569;
+    background: #e2e8f0;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.brd-status-badge.pending {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.brd-status-badge.in-progress {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.brd-status-badge.completed {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.brd-status-badge.overdue {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.brd-status-badge.cancelled,
+.brd-status-badge.closed {
+    color: #475569;
+    background: #e2e8f0;
+}
+
+/* =========================================================
+   11. PAGINATION
+========================================================= */
+
+.brd-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 14px;
+}
+
+.brd-pagination-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+#brdPageInfo {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   12. LOADING / EMPTY / ERROR
+========================================================= */
+
+.brd-state-message {
+    width: 100%;
+    margin: 10px 0;
+    padding: 18px 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.brd-loading {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.brd-empty {
+    color: #64748b;
+    background: #f8fafc;
+}
+
+.brd-error {
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+/* =========================================================
+   13. MODAL OVERLAY
+========================================================= */
+
+.brd-modal-overlay {
+    position: fixed;
+    z-index: 9999;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    overflow-y: auto;
+    background: rgba(15, 23, 42, .65);
+}
+
+.brd-modal-overlay[hidden] {
+    display: none !important;
+}
+
+/* =========================================================
+   14. MODAL CONTAINER
+========================================================= */
+
+.brd-modal {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 1050px;
+    max-height: calc(100vh - 40px);
+    margin: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 11px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, .25);
+}
+
+.brd-modal-large {
+    max-width: 1100px;
+}
+
+.brd-modal-xlarge {
+    max-width: 1250px;
+}
+
+/* =========================================================
+   15. MODAL HEADER
+========================================================= */
+
+.brd-modal-header {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 70px;
+    padding: 17px 20px;
+    background: #123b68;
+    border-radius: 10px 10px 0 0;
+}
+
+.brd-modal-header h2 {
+    margin: 0;
+    color: #fff !important;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.brd-modal-header p {
+    margin: 5px 0 0;
+    color: #dbeafe !important;
+    font-size: 11px;
+}
+
+.brd-modal-header p strong {
+    color: #fff;
+}
+
+.brd-modal-close {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 35px;
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    margin: 0;
+    padding: 0;
+    color: #fff !important;
+    background: #dc2626 !important;
+    border: 1px solid #b91c1c !important;
+    border-radius: 6px;
+    font-size: 21px;
+    line-height: 1;
+}
+
+.brd-modal-close:hover {
+    color: #fff !important;
+    background: #b91c1c !important;
+}
+
+/* =========================================================
+   16. MODAL BODY AND FOOTER
+========================================================= */
+
+.brd-modal-body {
+    display: block;
+    padding: 20px;
+    background: #fff;
+}
+
+.brd-modal-footer {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 13px 20px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* =========================================================
+   17. FORM SECTION
+========================================================= */
+
+.brd-form-section {
+    display: block;
+    margin-bottom: 20px;
+}
+
+.brd-form-section > h3,
+.brd-detail-section > h3 {
+    margin: 0 0 14px;
+    padding-bottom: 9px;
+    color: #123b68;
+    border-bottom: 1px solid #dbe4ee;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Four columns per row on desktop */
+
+.brd-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 15px;
+}
+
+.brd-field-full {
+    grid-column: 1 / -1;
+}
+
+.brd-help-text {
+    display: block;
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 10px;
+}
+
+/* =========================================================
+   18. CUSTOM SEARCHABLE SPOC MULTI-SELECT
+========================================================= */
+
+.brd-spoc-select {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Dropdown toggle */
+
+.brd-spoc-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 11px;
+    color: #334155 !important;
+    background: #fff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px;
+    font-size: 12px;
+    text-align: left;
+}
+
+.brd-spoc-toggle:hover,
+.brd-spoc-toggle[aria-expanded="true"] {
+    color: #123b68 !important;
+    border-color: #2563eb !important;
+    background: #f8fafc !important;
+}
+
+.brd-spoc-arrow {
+    margin-left: 10px;
+    color: #64748b;
+    font-size: 13px;
+    transition: transform .2s ease;
+}
+
+.brd-spoc-toggle[aria-expanded="true"] .brd-spoc-arrow {
+    transform: rotate(180deg);
+}
+
+/* Selected SPOC chips */
+
+.brd-spoc-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+}
+
+.brd-spoc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px 8px;
+    color: #1e40af;
+    background: #dbeafe;
+    border: 1px solid #bfdbfe;
+    border-radius: 15px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.brd-spoc-chip button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    min-height: 16px;
+    margin: 0;
+    padding: 0 2px;
+    color: #1e40af !important;
+    background: transparent !important;
+    border: 0 !important;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Searchable dropdown */
+
+.brd-spoc-dropdown {
+    position: absolute;
+    z-index: 10010;
+    top: calc(100% + 5px);
+    left: 0;
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    padding: 10px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, .15);
+}
+
+.brd-spoc-dropdown[hidden] {
+    display: none !important;
+}
+
+/* Search input */
+
+.brd-spoc-search-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    background: #fff;
+}
+
+#brdSpocSearch {
+    display: block;
+    width: 100%;
+    min-height: 35px;
+    margin: 0;
+    padding: 8px 10px;
+    color: #334155;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+/* Options container */
+
+.brd-spoc-options {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 185px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Each checkbox and SPOC name stays in one row */
+
+.brd-spoc-option {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 10px;
+    color: #334155;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: normal;
+}
+
+.brd-spoc-option:hover {
+    background: #eff6ff;
+}
+
+/* Prevent global field styles from stretching checkboxes */
+
+.brd-spoc-option input,
+.brd-spoc-option input[type="checkbox"] {
+    display: inline-block;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    margin: 0;
+    padding: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.brd-spoc-option span {
+    display: inline-block;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+}
+
+.brd-spoc-no-results {
+    padding: 12px;
+    color: #64748b;
+    text-align: center;
+    font-size: 11px;
+}
+
+.brd-spoc-no-results[hidden] {
+    display: none !important;
+}
+
+/* =========================================================
+   19. DOCUMENT UPLOAD
+========================================================= */
+
+.brd-document-upload-panel {
+    display: block;
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+}
+
+.brd-upload-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.brd-upload-instructions strong {
+    color: #123b68;
+    font-size: 13px;
+}
+
+.brd-upload-instructions span {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.brd-upload-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 35px;
+    margin-bottom: 10px;
+    padding: 8px 13px;
+    color: #fff !important;
+    background: #2563eb;
+    border: 1px solid #1d4ed8;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.brd-upload-button:hover {
+    color: #fff !important;
+    background: #1d4ed8;
+}
+
+#brdCreateDocumentFiles {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    color: #334155;
+    font-size: 11px;
+}
+
+#brdCreateSelectedDocuments,
+#brdEditExistingDocuments {
+    margin-top: 14px;
+}
+
+#brdCreateSelectedDocuments h4,
+#brdEditExistingDocuments h4 {
+    margin: 0 0 8px;
+    color: #123b68;
+    font-size: 12px;
+}
+
+#brdCreateSelectedDocumentsList,
+#brdEditExistingDocumentsList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.brd-selected-file,
+.brd-document-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 11px;
+    background: #fff;
+    border: 1px solid #dbe4ee;
+    border-radius: 6px;
+}
+
+.brd-selected-file-name {
+    flex: 1;
+    min-width: 150px;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.brd-file-metadata {
+    display: flex;
+    flex: 2;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.brd-file-metadata select,
+.brd-file-metadata input {
+    min-width: 110px;
+    min-height: 33px;
+    padding: 6px 8px;
+    color: #334155;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.brd-file-remove,
+.brd-remove-file {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 29px;
+    padding: 6px 10px;
+    color: #fff !important;
+    background: #dc2626 !important;
+    border: 1px solid #b91c1c !important;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.brd-inline-message {
+    margin-top: 9px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* =========================================================
+   20. FORM MESSAGES
+========================================================= */
+
+.brd-created-code {
+    margin-top: 12px;
+    padding: 12px;
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+}
+
+.brd-form-message {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.brd-form-message.success {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+}
+
+.brd-form-message.error {
+    color: #991b1b;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+/* =========================================================
+   21. DETAILS OVERVIEW
+========================================================= */
+
+.brd-detail-section {
+    display: block;
+    margin-bottom: 23px;
+}
+
+.brd-detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.brd-detail-heading h3 {
+    margin: 0;
+    color: #123b68;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Four details per row */
+
+.brd-details-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px 22px;
+    margin: 8px 0 16px;
+    padding: 15px 0;
+    background: transparent;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.brd-detail-item {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.brd-detail-item span {
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.brd-detail-item strong {
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.brd-detail-description {
+    margin-top: 14px;
+}
+
+.brd-detail-description p {
+    margin: 6px 0 0;
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   22. DETAIL TABLES
+========================================================= */
+
+.brd-detail-table-wrap {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.brd-detail-table {
+    width: 100%;
+    min-width: 650px;
+    margin: 0;
+    border-collapse: collapse;
+    border-spacing: 0;
+    background: #fff;
+}
+
+.brd-detail-table th {
+    padding: 10px;
+    color: #fff !important;
+    background: #123b68 !important;
+    border: 1px solid #315779;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.brd-detail-table td {
+    padding: 9px 10px;
+    color: #334155;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.brd-detail-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+}
+
+.brd-detail-table tbody tr:hover td {
+    background: #eff6ff;
+}
+
+.brd-details-empty-message {
+    padding: 15px;
+    color: #64748b;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+/* =========================================================
+   23. DOCUMENT VIEW
+========================================================= */
+
+.brd-document-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.brd-document-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 11px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.brd-document-info {
+    flex: 1;
+    min-width: 150px;
+}
+
+.brd-document-name {
+    display: block;
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.brd-document-meta {
+    display: block;
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 10px;
+}
+
+.brd-document-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.brd-document-view,
+.brd-document-download,
+.brd-view-document {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 6px 11px;
+    color: #fff !important;
+    background: #15803d !important;
+    border: 1px solid #166534 !important;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none !important;
+}
+
+.brd-document-view:hover,
+.brd-view-document:hover {
+    background: #166534 !important;
+}
+
+.brd-document-download {
+    background: #2563eb !important;
+    border-color: #1d4ed8 !important;
+}
+
+.brd-document-download:hover {
+    background: #1d4ed8 !important;
+}
+
+/* =========================================================
+   24. SELECT2 COMPATIBILITY
+========================================================= */
+
+.select2-container {
+    width: 100% !important;
+}
+
+.select2-container--default .select2-selection--single {
+    min-height: 36px;
+    padding: 3px 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.select2-container--default .select2-selection--single
+.select2-selection__rendered {
+    padding-top: 2px;
+    color: #334155;
+    font-size: 12px;
+}
+
+.select2-container--default .select2-selection--single
+.select2-selection__arrow {
+    height: 34px;
+}
+
+.select2-dropdown {
+    z-index: 10020;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+/* =========================================================
+   25. TOAST NOTIFICATIONS
+========================================================= */
+
+.brd-toast-container {
+    position: fixed;
+    z-index: 11000;
+    top: 18px;
+    right: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 360px;
+    max-width: calc(100vw - 36px);
+}
+
+.brd-toast {
+    padding: 13px 15px;
+    color: #fff;
+    background: #123b68;
+    border-radius: 7px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .2);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.brd-toast-success { background: #15803d; }
+.brd-toast-error { background: #dc2626; }
+.brd-toast-warning { background: #d97706; }
+.brd-toast-info { background: #2563eb; }
+
+/* =========================================================
+   26. TABLET RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .brd-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .brd-form-grid,
+    .brd-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .brd-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================================
+   27. MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 650px) {
+
+    .brd-page {
+        padding: 10px;
+    }
+
+    .brd-page-header {
+        align-items: stretch;
+    }
+
+    .brd-page-heading h2 {
+        font-size: 19px;
+    }
+
+    .brd-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .brd-summary-card {
+        min-height: 78px;
+        padding: 11px;
+        gap: 9px;
+    }
+
+    .brd-summary-icon {
+        flex-basis: 35px;
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+    }
+
+    .brd-summary-card strong {
+        font-size: 20px;
+    }
+
+    .brd-filter-grid,
+    .brd-form-grid,
+    .brd-details-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .brd-field-full {
+        grid-column: auto;
+    }
+
+    .brd-filter-actions {
+        justify-content: stretch;
+    }
+
+    .brd-filter-actions .brd-btn {
+        flex: 1;
+    }
+
+    .brd-panel {
+        padding: 11px;
+    }
+
+    .brd-modal-overlay {
+        align-items: flex-start;
+        padding: 8px;
+    }
+
+    .brd-modal {
+        max-height: calc(100vh - 16px);
+    }
+
+    .brd-modal-header,
+    .brd-modal-body,
+    .brd-modal-footer {
+        padding: 12px;
+    }
+
+    .brd-modal-footer {
+        flex-wrap: wrap;
+    }
+
+    .brd-modal-footer .brd-btn {
+        flex: 1;
+    }
+
+    .brd-action-group,
+    .brd-actions,
+    .brd-table-actions {
+        flex-wrap: wrap;
+    }
+
+    .brd-selected-file {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .brd-file-metadata {
+        flex-direction: column;
+    }
+
+    .brd-document-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .brd-document-actions {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   28. PRINT
+========================================================= */
+
+@media print {
+
+    .brd-page-header button,
+    .brd-filter-panel,
+    .brd-pagination,
+    .brd-action-group,
+    .brd-modal-footer {
+        display: none !important;
+    }
+
+    .brd-page {
+        padding: 0;
+    }
+}
+
+/* =========================================================
+   29. BRD GRID ACTION ICONS
+========================================================= */
+
+.brd-grid-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.brd-action-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    margin: 0;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.brd-action-btn:hover {
+    background: #edf2f7 !important;
+    transform: translateY(-1px);
+}
+
+.brd-view-btn {
+    color: #2563eb !important;
+}
+
+.brd-view-btn:hover {
+    color: #1d4ed8 !important;
+    border-color: #bfdbfe !important;
+}
+
+.brd-edit-btn {
+    color: #0d9488 !important;
+}
+
+.brd-edit-btn:hover {
+    color: #0f766e !important;
+    border-color: #99f6e4 !important;
+}
+
+.brd-toggle-btn {
+    color: #dc2626 !important;
+}
+
+.brd-toggle-btn:hover {
+    color: #b91c1c !important;
+    border-color: #fecaca !important;
+}
+
+.brd-document-btn {
+    color: #7c3aed !important;
+}
+
+.brd-document-btn:hover {
+    color: #6d28d9 !important;
+    border-color: #ddd6fe !important;
+}
+.brd-selected-documents {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f1f6fb;
+    border: 1px solid #d5e1ee;
+    border-radius: 8px;
+}
+
+.brd-selected-documents h4 {
+    margin: 0 0 10px;
+    color: #123b68;
+    font-size: 14px;
+}
+
+.brd-selected-file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    margin-bottom: 7px;
+    background: #fff;
+    border: 1px solid #dce5ee;
+    border-radius: 6px;
+}
+
+.brd-remove-file-btn {
+    padding: 5px 12px;
+    color: #fff;
+    background: #dc3545;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+}
+/* BRD Records Grid Scrolling */
+.brd-table-container {
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+/* Keep table headings visible while scrolling */
+.brd-table-container thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #eaf0f6;
+}
+
+
+/* =========================================================
+   8. BRD TABLE - VERTICAL AND HORIZONTAL SCROLL
+========================================================= */
+
+.brd-table-wrapper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: 450px;
+    overflow-x: auto;
+    overflow-y: auto;
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+}
+
+.brd-table {
+    width: 100%;
+    min-width: 1100px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
+}
+
+.brd-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 12px 10px;
+    color: #ffffff !important;
+    background: #123b68 !important;
+    border: 1px solid #315779;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.brd-table tbody td {
+    padding: 11px 10px;
+    color: #334155;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.brd-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+}
+
+.brd-table tbody tr:hover td {
+    background: #edf5fb;
+}

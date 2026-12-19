@@ -1,0 +1,768 @@
+
+{% extends "common/base.html" %}
+
+{% block title %}Task Management | Task Management{% endblock %}
+{% block header_title %}Task Management{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/tasks/tasks.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="tasks-page" data-permission-page="TASK_MGMT">
+
+    <!-- PAGE HEADING -->
+    <section class="tasks-heading">
+        <div class="tasks-heading-left">
+            <div class="tasks-heading-icon">☷</div>
+            <div>
+                <h1>Task Management</h1>
+                <p>Create, assign and track application tasks.</p>
+            </div>
+        </div>
+
+        <button type="button"
+                class="btn-primary"
+                id="addTaskButton"
+                data-permission-page="TASK_MGMT"
+                data-permission-action="can_add">
+            <span>＋</span> New Task
+        </button>
+    </section>
+
+    <!-- SUMMARY CARDS -->
+    <section class="task-summary-grid">
+
+        <div class="task-summary-card total">
+            <div class="task-summary-icon">▤</div>
+            <div>
+                <span>Total Tasks</span>
+                <strong id="totalTasksCount">0</strong>
+            </div>
+        </div>
+
+        <div class="task-summary-card pending">
+            <div class="task-summary-icon">◷</div>
+            <div>
+                <span>Pending</span>
+                <strong id="pendingTasksCount">0</strong>
+            </div>
+        </div>
+
+        <div class="task-summary-card progress">
+            <div class="task-summary-icon">↻</div>
+            <div>
+                <span>In Progress</span>
+                <strong id="inProgressTasksCount">0</strong>
+            </div>
+        </div>
+
+        <div class="task-summary-card completed">
+            <div class="task-summary-icon">✓</div>
+            <div>
+                <span>Completed</span>
+                <strong id="completedTasksCount">0</strong>
+            </div>
+        </div>
+
+        <div class="task-summary-card overdue">
+            <div class="task-summary-icon">!</div>
+            <div>
+                <span>Overdue</span>
+                <strong id="overdueTasksCount">0</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FILTER SECTION -->
+    <section class="task-filter-card">
+
+        <div class="task-filter-grid">
+
+            <div class="task-filter-group">
+                <label for="taskSearch">Search Tasks</label>
+                <input type="search"
+                       id="taskSearch"
+                       placeholder="Search task title..."
+                       data-permission-page="TASK_MGMT"
+                       data-permission-action="can_view">
+            </div>
+
+            <div class="task-filter-group">
+                <label for="taskCategoryFilter">Category</label>
+                <select id="taskCategoryFilter"
+                        data-permission-page="TASK_MGMT"
+                        data-permission-action="can_view">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <div class="task-filter-group">
+                <label for="taskPriorityFilter">Priority</label>
+                <select id="taskPriorityFilter"
+                        data-permission-page="TASK_MGMT"
+                        data-permission-action="can_view">
+                    <option value="">All Priorities</option>
+                </select>
+            </div>
+
+            <div class="task-filter-group">
+                <label for="taskStateFilter">State</label>
+                <select id="taskStateFilter"
+                        data-permission-page="TASK_MGMT"
+                        data-permission-action="can_view">
+                    <option value="">All States</option>
+                </select>
+            </div>
+
+            <div class="task-filter-group">
+                <label for="taskStatusFilter">Status</label>
+                <select id="taskStatusFilter"
+                        data-permission-page="TASK_MGMT"
+                        data-permission-action="can_view">
+                    <option value="">All Statuses</option>
+                </select>
+            </div>
+
+            <div class="task-filter-group">
+                <label for="taskSpocFilter">Assigned SPOC</label>
+                <select id="taskSpocFilter"
+                        data-permission-page="TASK_MGMT"
+                        data-permission-action="can_view">
+                    <option value="">All SPOCs</option>
+                </select>
+            </div>
+
+            <div class="task-filter-group">
+                <label for="taskFromDate">Start Date From</label>
+                <input type="date"
+                       id="taskFromDate"
+                       data-permission-page="TASK_MGMT"
+                       data-permission-action="can_view">
+            </div>
+
+            <div class="task-filter-group">
+                <label for="taskToDate">Target Date To</label>
+                <input type="date"
+                       id="taskToDate"
+                       data-permission-page="TASK_MGMT"
+                       data-permission-action="can_view">
+            </div>
+
+        </div>
+
+        <div class="task-filter-actions">
+            <button type="button"
+                    class="btn-primary"
+                    id="searchTasksButton"
+                    data-permission-page="TASK_MGMT"
+                    data-permission-action="can_view">
+                Search
+            </button>
+
+            <button type="button"
+                    class="btn-outline"
+                    id="resetTaskFiltersButton"
+                    data-permission-page="TASK_MGMT"
+                    data-permission-action="can_view">
+                Reset
+            </button>
+
+            <button type="button"
+                    class="btn-outline"
+                    id="refreshTasksButton"
+                    data-permission-page="TASK_MGMT"
+                    data-permission-action="can_view">
+                ↻ Refresh
+            </button>
+        </div>
+
+    </section>
+
+    <!-- TASK TABLE -->
+    <section class="tasks-list-card">
+
+        <div class="tasks-list-header">
+            <div>
+                <h2>Tasks</h2>
+                <p>View and manage all registered tasks.</p>
+            </div>
+
+            <span class="task-record-badge" id="taskTotalRecords">
+                0 Records
+            </span>
+        </div>
+
+        <div id="tasksLoading" class="tasks-message">
+            Loading tasks...
+        </div>
+
+        <div id="tasksError"
+             class="tasks-message error-message"
+             hidden
+             role="alert">
+        </div>
+
+        <div id="tasksEmpty" class="tasks-message" hidden>
+            No tasks found.
+        </div>
+
+        <div class="tasks-table-wrapper"
+             id="tasksTableWrapper"
+             hidden>
+
+            <table class="tasks-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Task Title</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>State</th>
+                        <th>Status</th>
+                        <th>Assigned SPOCs</th>
+                        <th>Start Date</th>
+                        <th>Target Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tasksTableBody"></tbody>
+            </table>
+
+        </div>
+
+        <div class="tasks-list-footer">
+            <span id="taskRecordInfo">Showing 0 tasks</span>
+
+            <div class="task-pagination" id="taskPagination">
+                <button type="button"
+                        id="taskPreviousPage"
+                        disabled
+                        aria-label="Previous page">
+                    ‹
+                </button>
+
+                <span id="taskPageInfo">Page 1</span>
+
+                <button type="button"
+                        id="taskNextPage"
+                        disabled
+                        aria-label="Next page">
+                    ›
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =====================================================
+     CREATE / EDIT TASK MODAL
+===================================================== -->
+
+<div class="task-modal-overlay"
+     id="taskModal"
+     hidden
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="taskModalTitle">
+
+    <div class="task-modal">
+
+        <div class="task-modal-header">
+            <div>
+                <h2 id="taskModalTitle">Create New Task</h2>
+                <p id="taskModalSubtitle">
+                    Enter task information and assign SPOCs.
+                </p>
+            </div>
+
+            <button type="button"
+                    class="modal-close-button"
+                    id="closeTaskModal"
+                    aria-label="Close">
+                ×
+            </button>
+        </div>
+
+        <form id="taskForm" autocomplete="off">
+
+            <input type="hidden" id="editTaskId">
+
+            <div class="task-form-grid">
+
+                <!-- ROW 1 -->
+
+                <div class="task-form-group">
+                    <label for="taskTitle">
+                        Task Title <span>*</span>
+                    </label>
+                    <input type="text"
+                           id="taskTitle"
+                           maxlength="250"
+                           required
+                           placeholder="Enter task title">
+                </div>
+
+                <div class="task-form-group">
+                    <label for="taskCategory">
+                        Category <span>*</span>
+                    </label>
+                    <select id="taskCategory" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+
+                <div class="task-form-group">
+                    <label for="taskPriority">
+                        Priority <span>*</span>
+                    </label>
+                    <select id="taskPriority" required>
+                        <option value="">Select Priority</option>
+                    </select>
+                </div>
+
+                <!-- ROW 2 -->
+
+                <div class="task-form-group">
+                    <label for="taskState">
+                        State <span>*</span>
+                    </label>
+                    <select id="taskState" required>
+                        <option value="">Select State</option>
+                    </select>
+                </div>
+
+                <!-- SEARCHABLE MULTI-SELECT SPOC FIELD -->
+                <div class="task-form-group task-spoc-field">
+
+                    <label for="taskSpocSearch">
+                        Assign SPOCs <span>*</span>
+                    </label>
+
+                    <div class="task-spoc-select" id="taskSpocSelect">
+
+                        <button type="button"
+                                class="task-spoc-select-trigger"
+                                id="taskSpocDropdownToggle"
+                                aria-expanded="false"
+                                aria-controls="taskSpocDropdownMenu">
+                            <span id="taskSpocPlaceholder">
+                                Search and select SPOCs
+                            </span>
+                            <span class="task-spoc-arrow">▾</span>
+                        </button>
+
+                        <div class="task-spoc-dropdown"
+                             id="taskSpocDropdownMenu"
+                             hidden>
+
+                            <div class="task-spoc-search-wrap">
+                                <input type="search"
+                                       id="taskSpocSearch"
+                                       placeholder="Search SPOC name..."
+                                       autocomplete="off"
+                                       aria-label="Search SPOCs">
+                            </div>
+
+                            <div class="task-spoc-options"
+                                 id="taskSpocOptions"
+                                 role="group"
+                                 aria-label="Available SPOCs">
+
+                                <div class="task-spoc-no-results"
+                                     id="taskSpocNoResults"
+                                     hidden>
+                                    No SPOCs found.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="task-spoc-selected"
+                             id="taskSpocSelected"
+                             aria-live="polite">
+                        </div>
+
+                    </div>
+
+                    <!-- Retained for compatibility with existing tasks.js -->
+                    <select id="taskSpocs"
+                            class="task-spoc-native-select"
+                            multiple
+                            required
+                            tabindex="-1"
+                            aria-hidden="true">
+                    </select>
+
+                    <small>
+                        Search by name and select one or multiple SPOCs.
+                    </small>
+
+                </div>
+
+                <div class="task-form-group">
+                    <label for="taskSource">Source</label>
+                    <select id="taskSource">
+                        <option value="">Select Source</option>
+                    </select>
+                </div>
+
+                <!-- ROW 3 -->
+
+                <div class="task-form-group">
+                    <label for="taskVendor">Vendor</label>
+                    <select id="taskVendor">
+                        <option value="">Select Vendor</option>
+                    </select>
+                </div>
+
+                <div class="task-form-group">
+                    <label for="taskSourceContent">Source Content</label>
+                    <textarea id="taskSourceContent"
+                              rows="3"
+                              placeholder="Enter source details or reference content..."></textarea>
+                </div>
+
+                <div class="task-form-group">
+                    <label for="taskStartDate">Start Date</label>
+                    <input type="date" id="taskStartDate">
+                </div>
+
+                <!-- ROW 4 -->
+
+                <div class="task-form-group">
+                    <label for="taskTargetDate">Target Date</label>
+                    <input type="date" id="taskTargetDate">
+                </div>
+
+                <div class="task-form-group">
+                    <label for="taskDescription">Task Description</label>
+                    <textarea id="taskDescription"
+                              rows="3"
+                              maxlength="2000"
+                              placeholder="Enter task description..."></textarea>
+                </div>
+
+                <div class="task-form-group">
+                    <label for="taskInitialRemarks">Initial Remarks</label>
+                    <textarea id="taskInitialRemarks"
+                              rows="3"
+                              maxlength="2000"
+                              placeholder="Enter initial remarks..."></textarea>
+                </div>
+
+            </div>
+
+                    
+            <!-- SUCCESS / FAILURE MESSAGE -->
+            <div id="taskFormMessage"
+                class="form-message"
+                hidden
+                role="alert">
+            </div>
+
+            <!-- GENERATED TASK CODE -->
+            <div id="taskCreatedCode"
+                class="task-created-code"
+                hidden>
+
+                <div class="task-created-code-icon">✓</div>
+
+                <div>
+                    <span>Generated Task Code</span>
+                    <strong id="taskCreatedCodeValue">-</strong>
+                </div>
+
+                <button type="button"
+                        id="copyTaskCodeButton"
+                        class="btn-outline">
+                    Copy Code
+                </button>
+
+            </div>
+
+
+            <div class="task-modal-footer">
+                <button type="button"
+                        class="btn-outline"
+                        id="cancelTaskButton">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="btn-primary"
+                        id="saveTaskButton"
+                        data-permission-page="TASK_MGMT"
+                        data-permission-action="can_add">
+                    Save Task
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     TASK DETAILS MODAL - REDESIGNED
+===================================================== -->
+
+<!-- =====================================================
+     TASK DETAILS MODAL
+===================================================== -->
+
+
+<div class="task-modal-overlay"
+     id="taskDetailsModal"
+     hidden
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="detailTaskTitle">
+
+    <div class="redesigned-task-details">
+
+        <!-- HEADER -->
+        <div class="details-modal-header">
+
+            <div class="details-header-left">
+
+                <div class="details-header-icon">▤</div>
+
+                <div>
+                    <span class="details-eyebrow">TASK MANAGEMENT</span>
+                    <h2>Task Details</h2>
+                    <p>Complete task information and activity history</p>
+                </div>
+
+            </div>
+
+            <div class="details-header-right">
+
+                <span id="detailTaskStatus"
+                      class="task-status-badge">
+                    -
+                </span>
+
+                <button type="button"
+                        class="modal-close-button"
+                        id="closeTaskDetailsModal"
+                        aria-label="Close">
+                    ×
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- SCROLLABLE CONTENT -->
+        <div class="redesigned-details-content">
+
+            <!-- TASK TITLE -->
+            <section class="details-ticket-heading">
+
+                <div class="details-ticket-code">
+                    <span>Task Title</span>
+                    <h3 id="detailTaskTitle">Task Details</h3>
+                </div>
+
+            </section>
+
+            <!-- TICKET INFORMATION -->
+            <section class="details-section">
+
+                <div class="details-section-heading">
+                    <div class="details-section-icon">▤</div>
+                    <div>
+                        <h3>Ticket Information</h3>
+                        <p>Basic task details and current configuration</p>
+                    </div>
+                </div>
+
+                <div class="ticket-information-grid">
+
+                    <div class="ticket-info-item">
+                        <label>Category</label>
+                        <strong id="detailCategory">-</strong>
+                    </div>
+
+                    <div class="ticket-info-item">
+                        <label>Priority</label>
+                        <strong id="detailPriority">-</strong>
+                    </div>
+
+                    <div class="ticket-info-item">
+                        <label>State</label>
+                        <strong id="detailState">-</strong>
+                    </div>
+
+                    <div class="ticket-info-item">
+                        <label>Source</label>
+                        <strong id="detailSource">-</strong>
+                    </div>
+
+                    <div class="ticket-info-item">
+                        <label>Vendor</label>
+                        <strong id="detailVendor">-</strong>
+                    </div>
+
+                    <div class="ticket-info-item">
+                        <label>Start Date</label>
+                        <strong id="detailStartDate">-</strong>
+                    </div>
+
+                    <div class="ticket-info-item">
+                        <label>Target Date</label>
+                        <strong id="detailTargetDate">-</strong>
+                    </div>
+
+                    <div class="ticket-info-item">
+                        <label>Created By</label>
+                        <strong id="detailCreatedBy">-</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ADDITIONAL INFORMATION -->
+            <section class="details-section">
+
+                <div class="details-section-heading">
+                    <div class="details-section-icon">☰</div>
+                    <div>
+                        <h3>Additional Information</h3>
+                        <p>Task description and reference information</p>
+                    </div>
+                </div>
+
+                <div class="ticket-additional-details">
+
+                    <div class="ticket-info-full">
+                        <label>Source Content</label>
+                        <p id="detailSourceContent">-</p>
+                    </div>
+
+                    <div class="ticket-info-full">
+                        <label>Task Description</label>
+                        <p id="detailDescription">-</p>
+                    </div>
+
+                    <div class="ticket-info-full">
+                        <label>Initial Remarks</label>
+                        <p id="detailInitialRemarks">-</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ASSIGNED SPOCS -->
+            <section class="details-section">
+
+                <div class="details-section-heading">
+                    <div class="details-section-icon">♙</div>
+                    <div>
+                        <h3>Assigned SPOCs</h3>
+                        <p>Employees currently assigned to this task</p>
+                    </div>
+                </div>
+
+                <div id="detailAssignedSpocs"
+                     class="details-simple-content">
+                    No assigned SPOCs found.
+                </div>
+
+            </section>
+
+            <!-- DAILY TASK UPDATES -->
+            <section class="details-section">
+
+                <div class="details-section-heading">
+                    <div class="details-section-icon">↻</div>
+                    <div>
+                        <h3>Task Updates</h3>
+                        <p>Daily progress and remarks submitted by assigned SPOCs</p>
+                    </div>
+                </div>
+
+                <div id="detailDailyUpdates"
+                     class="details-simple-content">
+                    No task updates available.
+                </div>
+
+            </section>
+
+            <!-- STATUS HISTORY -->
+            <section class="details-section">
+
+                <div class="details-section-heading">
+                    <div class="details-section-icon">◷</div>
+                    <div>
+                        <h3>Status History</h3>
+                        <p>Track changes made to the task status</p>
+                    </div>
+                </div>
+
+                <div id="detailTaskHistory"
+                     class="details-simple-content">
+                    No status history available.
+                </div>
+
+            </section>
+
+            <!-- ASSIGNMENT HISTORY -->
+            <section class="details-section">
+
+                <div class="details-section-heading">
+                    <div class="details-section-icon">♧</div>
+                    <div>
+                        <h3>Assignment History</h3>
+                        <p>View SPOC assignment and removal history</p>
+                    </div>
+                </div>
+
+                <div id="detailAssignmentHistory"
+                     class="details-simple-content">
+                    No assignment history available.
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="details-modal-footer">
+
+            <span class="details-footer-note">
+                Task Management System
+            </span>
+
+            <button type="button"
+                    class="btn-outline"
+                    id="closeTaskDetailsButton">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/tasks/tasks.js') }}"></script>
+{% endblock %}

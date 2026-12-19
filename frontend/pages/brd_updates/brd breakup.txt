@@ -1,0 +1,241 @@
+
+<div class="brdu-modal-overlay brdu-update-overlay"
+     id="brduUpdateModal" hidden>
+
+    <div class="brdu-modal brdu-update-modal">
+
+        <div class="brdu-modal-header brdu-update-header">
+            <div>
+                <h2>Add BRD Daily Update</h2>
+                <p id="brduUpdateSubtitle">
+                    Submit delivery progress and timeline details.
+                </p>
+            </div>
+
+            <button type="button" class="brdu-modal-close"
+                    id="closeBrduUpdateModal" aria-label="Close">
+                &times;
+            </button>
+        </div>
+
+        <form id="brduUpdateForm" autocomplete="off">
+
+            <input type="hidden" id="updateBrdId" name="brd_id">
+            <input type="hidden" id="updateAssignmentId"
+                   name="assignment_id">
+
+            <div class="brdu-modal-body brdu-update-body">
+
+                <!-- 1. DELIVERY COMPONENT BREAKDOWN -->
+                <section class="brdu-form-section">
+
+                    <div class="brdu-form-section-heading">
+                        <span class="brdu-section-number">1</span>
+                        <div>
+                            <h3>Delivery Component Breakdown</h3>
+                            <p>Enter component-wise functionality and estimated efforts.</p>
+                        </div>
+                    </div>
+
+                    <div class="brdu-table-wrapper">
+                        <table class="brdu-table brdu-entry-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Delivery Component</th>
+                                    <th>Application Type</th>
+                                    <th>BRD Functionality / Scope</th>
+                                    <th>Effort (MD)</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="brduComponentRows"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="brdu-component-footer">
+                        <button type="button"
+                                class="brdu-btn brdu-btn-add"
+                                id="addBrduComponent">
+                            + Add Component
+                        </button>
+
+                        <div class="brdu-total-effort">
+                            Total Estimated Effort:
+                            <strong id="brduTotalEffort">0.00 MD</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. TIMELINE -->
+                <section class="brdu-form-section">
+
+                    <div class="brdu-form-section-heading">
+                        <span class="brdu-section-number">2</span>
+                        <div>
+                            <h3>Timeline</h3>
+                            <p>Define planned and actual delivery dates for each phase.</p>
+                        </div>
+                    </div>
+
+                    <div class="brdu-table-wrapper">
+                        <table class="brdu-table brdu-entry-table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Phase</th>
+                                    <th>Planned Start Date</th>
+                                    <th>Target Date</th>
+                                    <th>Actual Completion Date</th>
+                                    <th>Timeline Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="brduTimelineRows"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="brdu-component-footer">
+                        <button type="button"
+                                class="brdu-btn brdu-btn-add"
+                                id="addBrduTimeline">
+                            + Add Phase
+                        </button>
+                    </div>
+                </section>
+
+                <!-- BOTTOM FORM SECTIONS -->
+                <div class="brdu-bottom-grid">
+
+                    <!-- 3. BRD UPDATE DETAILS -->
+                    <section class="brdu-form-section">
+
+                        <div class="brdu-form-section-heading">
+                            <span class="brdu-section-number">3</span>
+                            <div>
+                                <h3>BRD Update Details</h3>
+                                <p>Confirm BRD and status information.</p>
+                            </div>
+                        </div>
+
+                        <div class="brdu-form-grid">
+
+                            <div class="brdu-field brdu-field-full">
+                                <label for="updateBrdName">BRD Name</label>
+                                <input type="text" id="updateBrdName" readonly>
+                            </div>
+
+                            <div class="brdu-field">
+                                <label for="updateDate">Update Date</label>
+                                <input type="date" id="updateDate"
+                                       name="update_date" required>
+                            </div>
+
+                            <div class="brdu-field">
+                                <label for="updatePreviousStatus">
+                                    Previous Status
+                                </label>
+                                <input type="text" id="updatePreviousStatus"
+                                       readonly>
+                            </div>
+
+                            <div class="brdu-field brdu-field-full">
+                                <label for="updateNewStatus">
+                                    New Status <span class="required">*</span>
+                                </label>
+
+                                <select id="updateNewStatus"
+                                        name="status_id" required>
+                                    <option value="">Select New Status</option>
+                                </select>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- 4. WORK UPDATE AND REMARKS -->
+                    <section class="brdu-form-section">
+
+                        <div class="brdu-form-section-heading">
+                            <span class="brdu-section-number">4</span>
+                            <div>
+                                <h3>Work Update and Remarks</h3>
+                                <p>Provide daily work progress and next actions.</p>
+                            </div>
+                        </div>
+
+                        <div class="brdu-form-grid">
+
+                            <div class="brdu-field brdu-field-full">
+                                <label for="workCompleted">Work Completed</label>
+                                <textarea id="workCompleted"
+                                          name="work_completed"
+                                          rows="3"></textarea>
+                            </div>
+
+                            <div class="brdu-field brdu-field-full">
+                                <label for="pendingActivities">Pending Activities</label>
+                                <textarea id="pendingActivities"
+                                          name="pending_activities"
+                                          rows="3"></textarea>
+                            </div>
+
+                            <div class="brdu-field brdu-field-full">
+                                <label for="blockersDependencies">
+                                    Blockers / Dependencies
+                                </label>
+                                <textarea id="blockersDependencies"
+                                          name="blockers_dependencies"
+                                          rows="3"></textarea>
+                            </div>
+
+                            <div class="brdu-field brdu-field-full">
+                                <label for="nextAction">Next Action</label>
+                                <textarea id="nextAction"
+                                          name="next_action"
+                                          rows="2"></textarea>
+                            </div>
+
+                            <div class="brdu-field brdu-field-full">
+                                <label for="brduRemarks">Remarks</label>
+                                <textarea id="brduRemarks"
+                                          name="remarks"
+                                          rows="2"></textarea>
+                            </div>
+
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- SAVE FOOTER -->
+            <div class="brdu-modal-footer brdu-update-footer">
+
+                <div id="brduSaveMessage"
+                     class="brdu-save-message"
+                     aria-live="polite"></div>
+
+                <div class="brdu-footer-actions">
+
+                    <button type="button"
+                            class="brdu-btn brdu-btn-light"
+                            id="cancelBrduUpdate">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="brdu-btn brdu-btn-primary"
+                            id="saveBrduUpdate">
+                        Save Update
+                    </button>
+
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
