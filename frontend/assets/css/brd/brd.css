@@ -1785,3 +1785,213 @@ button[data-action="document"] {
 .brd-table tbody tr:hover td {
     background: #edf5fb;
 }
+/* =========================================================
+   30. 100% ZOOM COMPACT DENSITY (MATCHES ~70% ZOOM FEEL)
+   ========================================================= */
+
+.brd-page {
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.brd-page-header {
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.brd-page-heading h2 {
+    font-size: 18px;
+    line-height: 1.2;
+}
+
+.brd-page-heading p {
+    margin-top: 2px;
+    font-size: 11px;
+}
+
+.brd-btn {
+    min-height: 29px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    gap: 5px;
+}
+
+/* Summary cards */
+.brd-summary-grid {
+    gap: 9px;
+    margin-bottom: 10px;
+}
+
+.brd-summary-card {
+    min-height: 64px;
+    padding: 9px 12px;
+    gap: 9px;
+    border-radius: 7px;
+}
+
+.brd-summary-icon {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    border-radius: 7px;
+}
+
+.brd-summary-card > div {
+    gap: 2px;
+}
+
+.brd-summary-label {
+    font-size: 10px;
+}
+
+.brd-summary-card strong {
+    font-size: 18px;
+}
+
+/* Panels & filters */
+.brd-panel {
+    margin-bottom: 10px;
+    padding: 11px 14px;
+    border-radius: 7px;
+}
+
+.brd-panel-heading {
+    margin-bottom: 8px;
+}
+
+.brd-panel-heading h3 {
+    font-size: 13.5px;
+}
+
+.brd-panel-heading p {
+    margin-top: 2px;
+    font-size: 10.5px;
+}
+
+.brd-filter-grid {
+    gap: 10px;
+}
+
+.brd-field {
+    gap: 3px;
+}
+
+.brd-field label {
+    font-size: 11px;
+}
+
+.brd-field input,
+.brd-field select {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+}
+
+.brd-field textarea {
+    min-height: 54px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+}
+
+.brd-filter-actions {
+    margin-top: 8px;
+    gap: 6px;
+}
+
+/* Table */
+.brd-table {
+    min-width: 960px;
+}
+
+.brd-table thead th {
+    padding: 7px 8px;
+    font-size: 10.5px;
+}
+
+.brd-table tbody td {
+    padding: 6px 8px;
+    font-size: 11.5px;
+}
+
+.brd-action-group button,
+.brd-actions button,
+.brd-table-actions button,
+.brd-action-button {
+    min-width: 40px;
+    min-height: 24px;
+    padding: 3px 7px;
+    font-size: 10.5px;
+}
+
+.brd-status-badge {
+    min-height: 20px;
+    padding: 2px 7px;
+    font-size: 9.5px;
+}
+
+.brd-pagination {
+    padding-top: 8px;
+}
+
+#brdPageInfo {
+    font-size: 11px;
+}
+
+/* Modals */
+.brd-modal-overlay {
+    padding: 12px;
+}
+
+.brd-modal {
+    max-height: calc(100vh - 24px);
+    border-radius: 8px;
+}
+
+.brd-modal-header {
+    min-height: 48px;
+    padding: 10px 16px;
+    border-radius: 8px 8px 0 0;
+}
+
+.brd-modal-header h2 {
+    font-size: 15px;
+}
+
+.brd-modal-header p {
+    margin-top: 2px;
+    font-size: 10.5px;
+}
+
+.brd-modal-close {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 18px;
+}
+
+.brd-modal-body {
+    padding: 12px 16px;
+}
+
+.brd-modal-footer {
+    padding: 9px 16px;
+    gap: 7px;
+}
+
+.brd-form-section {
+    margin-bottom: 12px;
+}
+
+.brd-form-section > h3,
+.brd-detail-section > h3 {
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    font-size: 12.5px;
+}
+
+.brd-form-grid {
+    gap: 10px;
+}

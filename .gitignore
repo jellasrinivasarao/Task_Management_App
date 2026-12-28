@@ -4,3 +4,4 @@ __pycache__/
 .env
 logs/
 uploads/
+while project push the prouction we need to add the .env and uploads/ folder and logs

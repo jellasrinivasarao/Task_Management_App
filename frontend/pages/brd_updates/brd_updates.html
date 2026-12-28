@@ -6,7 +6,7 @@
 
 {% block page_css %}
 <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/brd_updates/brd_updates.css') }}?v=20261222">
+      href="{{ url_for('static', filename='css/brd_updates/brd_updates.css') }}?v=20261228">
 {% endblock %}
 
 {% block content %}
@@ -355,14 +355,17 @@
      ========================================================= -->
 
 <div class="brdu-modal-overlay brdu-update-overlay" id="brduUpdateModal" hidden>
-    <div class="brdu-modal brdu-update-modal">
+    <div class="brdu-modal brdu-update-modal brdu-compact-modal">
 
         <div class="brdu-modal-header brdu-update-header">
-            <div>
+            <div class="brdu-update-heading-content">
                 <h2>BRD Work Update</h2>
                 <p id="brduUpdateSubtitle">Update BRD target dates, status and work remarks.</p>
             </div>
-            <button type="button" class="brdu-modal-close" id="closeBrduUpdateModal" aria-label="Close">&times;</button>
+            <div class="brdu-update-header-actions">
+                <!-- <span class="brdu-compact-indicator">● Compact View: No Scroll</span> -->
+                <button type="button" class="brdu-modal-close" id="closeBrduUpdateModal" aria-label="Close">&times;</button>
+            </div>
         </div>
 
         <form id="brduUpdateForm" autocomplete="off" enctype="multipart/form-data">
@@ -373,46 +376,45 @@
             <div class="brdu-modal-body brdu-update-body">
 
                 <!-- SECTION 1: BRD DETAILS -->
-                <section class="brdu-form-section">
+                <section class="brdu-form-section brdu-compact-section">
                     <div class="brdu-form-section-heading">
                         <span class="brdu-section-number">1</span>
-                        <div>
-                            <h3>BRD Details</h3>
-                            <p>BRD information and current status.</p>
-                        </div>
+                        <h3>BRD Details</h3>
+                        <span class="brdu-section-hint">Read-only BRD metadata</span>
                     </div>
 
-                    <div class="brdu-form-grid brdu-brd-details-grid">
-                        <div class="brdu-field">
-                            <label for="updateBrdCode">BRD Code</label>
-                            <input type="text" id="updateBrdCode" readonly>
+                    <div class="brdu-inline-details brdu-form-grid brdu-brd-details-grid">
+                        <div class="brdu-inline-item">
+                            <span class="brdu-inline-label">BRD Code:</span>
+                            <input type="text" id="updateBrdCode" class="brdu-inline-input" readonly>
                         </div>
-                        <div class="brdu-field">
-                            <label for="updateBrdName">BRD Title</label>
-                            <input type="text" id="updateBrdName" readonly>
+                        <span class="brdu-inline-divider"></span>
+                        <div class="brdu-inline-item">
+                            <span class="brdu-inline-label">BRD Title:</span>
+                            <input type="text" id="updateBrdName" class="brdu-inline-input" readonly>
                         </div>
-                        <div class="brdu-field">
-                            <label for="updateCreatedBy">Created By</label>
-                            <input type="text" id="updateCreatedBy" readonly>
+                        <span class="brdu-inline-divider"></span>
+                        <div class="brdu-inline-item">
+                            <span class="brdu-inline-label">Created By:</span>
+                            <input type="text" id="updateCreatedBy" class="brdu-inline-input" readonly>
                         </div>
-                        <div class="brdu-field">
-                            <label for="updatePreviousStatus">Old Status</label>
-                            <input type="text" id="updatePreviousStatus" readonly>
+                        <span class="brdu-inline-divider"></span>
+                        <div class="brdu-inline-item">
+                            <span class="brdu-inline-label">Old Status:</span>
+                            <input type="text" id="updatePreviousStatus" class="brdu-inline-input brdu-status-pill-input" readonly>
                         </div>
                     </div>
                 </section>
 
                 <!-- SECTION 2: TARGET DATES -->
-                <section class="brdu-form-section">
+                <section class="brdu-form-section brdu-compact-section">
                     <div class="brdu-form-section-heading">
                         <span class="brdu-section-number">2</span>
-                        <div>
-                            <h3>Target Dates</h3>
-                            <p>Development and UAT target dates are mandatory.</p>
-                        </div>
+                        <h3>Target Dates</h3>
+                        <span class="brdu-section-hint">Development and UAT target dates are mandatory</span>
                     </div>
 
-                    <div class="brdu-form-grid">
+                    <div class="brdu-form-grid brdu-two-col">
                         <div class="brdu-field">
                             <label for="developmentTargetDate">Development Target Date <span class="required">*</span></label>
                             <input type="date" id="developmentTargetDate" name="development_target_date" required>
@@ -424,52 +426,86 @@
                     </div>
                 </section>
 
-                <!-- SECTION 3: STATUS AND FILE UPLOAD -->
-                <section class="brdu-form-section">
+                <!-- SECTION 3: STATUS & FILE UPLOAD -->
+                <section class="brdu-form-section brdu-compact-section">
                     <div class="brdu-form-section-heading">
                         <span class="brdu-section-number">3</span>
-                        <div>
-                            <h3>Status &amp; File Upload</h3>
-                            <p>Optionally update the BRD status and attach files.</p>
+                        <h3>Status &amp; File Upload</h3>
+                        <span class="brdu-section-hint">Update EMRI status and upload EMRI or Vendor files</span>
+                    </div>
+
+                    <div class="brdu-form-grid brdu-two-col brdu-split-cards">
+
+                        <!-- EMRI: EXISTING FUNCTIONALITY -->
+                        <div class="brdu-subcard brdu-emri-card">
+                            <div class="brdu-subcard-heading">
+                                <div class="brdu-subcard-title">EMRI (Existing)</div>
+                                <span class="brdu-subcard-tag brdu-internal-tag">Internal</span>
+                            </div>
+
+                            <div class="brdu-emri-controls">
+                                <div class="brdu-field">
+                                    <label for="updateNewStatus">New Status</label>
+                                    <select id="updateNewStatus" name="status_id">
+                                        <option value="">Keep Current Status</option>
+                                    </select>
+                                </div>
+
+                                <div class="brdu-field">
+                                    <label for="brduUpdateFiles">EMRI File Upload</label>
+                                    <input type="file" id="brduUpdateFiles" name="files" multiple accept="*/*">
+                                    <small class="brdu-field-help">Multiple files, max 20 MB each.</small>
+                                </div>
+                            </div>
+
+                            <div id="brduExistingDocuments" class="brdu-existing-documents"></div>
+                            <div id="brduSelectedFiles" class="brdu-selected-files"></div>
                         </div>
+
+                        <!-- VENDOR: OPTIONAL FIELDS -->
+                        <div class="brdu-subcard brdu-vendor-card">
+                            <div class="brdu-subcard-heading">
+                                <div class="brdu-subcard-title">Vendor</div>
+                                <span class="brdu-subcard-tag brdu-external-tag">External</span>
+                            </div>
+
+                            <div class="brdu-field">
+                                <label for="brduVendorId">Vendor ID</label>
+                                <input type="text" id="brduVendorId" name="vendor_id" placeholder="Enter Vendor ID">
+                            </div>
+
+                            <div class="brdu-field">
+                                <label for="brduVendorFiles">Vendor File Upload</label>
+                                <input type="file" id="brduVendorFiles" name="vendor_files" multiple accept="*/*">
+                                <small class="brdu-field-help">Multiple files, max 20 MB each.</small>
+                                <div id="brduVendorSelectedFiles" class="brdu-selected-files"></div>
+                            </div>
+
+                            <div class="brdu-field brdu-field-grow">
+                                <label for="brduVendorRemarks">Vendor Remarks <span class="brdu-optional-label">(Optional)</span></label>
+                                <textarea id="brduVendorRemarks" name="vendor_remarks" rows="2" placeholder="Optional vendor remarks..."></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SECTION 4: EMRI REMARKS -->
+                <section class="brdu-form-section brdu-compact-section">
+                    <div class="brdu-form-section-heading">
+                        <span class="brdu-section-number">4</span>
+                        <h3>Remarks</h3>
+                        <span class="brdu-section-hint">Enter EMRI work update remarks</span>
                     </div>
 
                     <div class="brdu-form-grid">
-                        <div class="brdu-field">
-                            <label for="updateNewStatus">New Status</label>
-                            <select id="updateNewStatus" name="status_id">
-                                <option value="">Keep Current Status</option>
-                            </select>
-                        </div>
-                        <div class="brdu-field">
-                            <label for="brduUpdateFiles">File Upload</label>
-                            <input type="file" id="brduUpdateFiles" name="files" multiple accept="*/*">
-                            <small class="brdu-field-help">
-                                Multiple files supported. All file types are accepted,
-                                including images, documents, spreadsheets, presentations,
-                                archives, text files and email files.
-                                Maximum size: 20 MB per file.
-                            </small>
-                            <div id="brduSelectedFiles" class="brdu-selected-files"></div>
+                        <div class="brdu-field brdu-field-full">
+                        <label for="brduRemarks">EMRI Remarks</label>
+                        <textarea id="brduRemarks" name="remarks" rows="2" placeholder="Enter work update remarks..."></textarea>
                         </div>
                     </div>
                 </section>
 
-                <!-- SECTION 4: REMARKS -->
-                <section class="brdu-form-section">
-                    <div class="brdu-form-section-heading">
-                        <span class="brdu-section-number">4</span>
-                        <div>
-                            <h3>Remarks</h3>
-                            <p>Enter additional work update information.</p>
-                        </div>
-                    </div>
-
-                    <div class="brdu-field brdu-field-full">
-                        <label for="brduRemarks">Remarks</label>
-                        <textarea id="brduRemarks" name="remarks" rows="4" placeholder="Enter work update remarks..."></textarea>
-                    </div>
-                </section>
             </div>
 
             <div class="brdu-modal-footer brdu-update-footer">
@@ -479,6 +515,7 @@
                     <button type="button" class="brdu-btn brdu-btn-light" id="clearBrduUpdate">Clear</button>
                     <button type="submit" class="brdu-btn brdu-btn-primary" id="saveBrduUpdate">Submit</button>
                 </div>
+                <span class="brdu-footer-note"><span>●</span> All fields visible without scrolling</span>
             </div>
         </form>
     </div>

@@ -1541,3 +1541,703 @@
     background: #dc2626;
     color: #fff;
 }
+
+
+/* ============================================================
+   27. BRD WORK UPDATE - COMPACT REFERENCE LAYOUT
+   Scoped only to #brduUpdateModal to protect other page modals.
+   ============================================================ */
+
+#brduUpdateModal.brdu-update-overlay {
+    padding: 12px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+#brduUpdateModal .brdu-update-modal {
+    width: 96vw;
+    max-width: 1120px;
+    height: auto;
+    max-height: 96vh;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .30);
+}
+
+#brduUpdateModal .brdu-update-header {
+    min-height: 50px;
+    padding: 8px 14px 8px 16px;
+    background: #003366;
+}
+
+#brduUpdateModal .brdu-update-header h2 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+#brduUpdateModal .brdu-update-header p {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: #d5e5f5;
+}
+
+#brduUpdateModal .brdu-update-heading-content {
+    min-width: 0;
+}
+
+#brduUpdateModal .brdu-update-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+#brduUpdateModal .brdu-compact-indicator {
+    padding: 4px 9px;
+    border: 1px solid rgba(0, 190, 150, .35);
+    border-radius: 15px;
+    background: rgba(0, 190, 150, .12);
+    color: #8ef0d2;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#brduUpdateModal .brdu-modal-close {
+    width: 28px;
+    height: 28px;
+    font-size: 19px;
+    line-height: 1;
+}
+
+#brduUpdateModal #brduUpdateForm {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#brduUpdateModal .brdu-update-body {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    padding: 8px 12px;
+    background: #f5f8fc;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#brduUpdateModal .brdu-form-section {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 7px 9px;
+    border: 1px solid var(--brdu-border);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(20,45,75,.04);
+}
+
+#brduUpdateModal .brdu-form-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 6px;
+    padding: 0 0 4px;
+    border-bottom: 1px solid #eef2f6;
+}
+
+#brduUpdateModal .brdu-section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    border-radius: 50%;
+    background: #003366;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#brduUpdateModal .brdu-form-section-heading h3 {
+    margin: 0;
+    color: #003366;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#brduUpdateModal .brdu-section-hint {
+    margin: 0 0 0 auto;
+    color: var(--brdu-muted);
+    font-size: 10px;
+    text-align: right;
+}
+
+#brduUpdateModal .brdu-inline-details {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px 10px;
+    padding: 5px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    background: #f8fafc;
+}
+
+#brduUpdateModal .brdu-inline-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+#brduUpdateModal .brdu-inline-label {
+    flex: 0 0 auto;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#brduUpdateModal .brdu-inline-input {
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    outline: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    cursor: default;
+}
+
+#brduUpdateModal .brdu-status-pill-input {
+    width: auto;
+    max-width: 115px;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    background: #e2e8f0 !important;
+    color: #1e293b !important;
+    font-size: 10px !important;
+}
+
+#brduUpdateModal .brdu-inline-divider {
+    width: 1px;
+    height: 15px;
+    flex: 0 0 1px;
+    background: #cbd5e1;
+}
+
+#brduUpdateModal .brdu-form-grid,
+#brduUpdateModal .brdu-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 6px;
+    align-items: stretch;
+}
+
+#brduUpdateModal .brdu-field {
+    min-width: 0;
+    margin: 0;
+    gap: 2px;
+}
+
+#brduUpdateModal .brdu-field label {
+    margin: 0 0 2px;
+    color: #334155;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+#brduUpdateModal .brdu-field input,
+#brduUpdateModal .brdu-field select {
+    width: 100%;
+    height: 30px;
+    min-height: 30px;
+    padding: 3px 8px;
+    box-sizing: border-box;
+    font-size: 11px;
+}
+
+#brduUpdateModal .brdu-field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 5px 8px;
+    box-sizing: border-box;
+    font-size: 11px;
+    line-height: 1.35;
+    resize: vertical;
+}
+
+#brduUpdateModal .brdu-field input[type="file"] {
+    height: 30px;
+    min-height: 30px;
+    padding: 3px 6px;
+    background: #fff;
+    cursor: pointer;
+}
+
+#brduUpdateModal .brdu-field-help {
+    margin-top: 2px;
+    font-size: 9.5px;
+    line-height: 1.2;
+}
+
+#brduUpdateModal .brdu-split-cards {
+    align-items: stretch;
+}
+
+#brduUpdateModal .brdu-subcard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fbfdff;
+}
+
+#brduUpdateModal .brdu-subcard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 22px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#brduUpdateModal .brdu-subcard-title {
+    position: relative;
+    padding: 0 0 0 11px;
+    border: 0;
+    color: #263445;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+#brduUpdateModal .brdu-subcard-title:before {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    left: 0;
+    width: 5px;
+    border-radius: 2px;
+    background: #4056d6;
+    content: "";
+}
+
+#brduUpdateModal .brdu-vendor-card .brdu-subcard-title:before {
+    background: #7557df;
+}
+
+#brduUpdateModal .brdu-subcard-tag {
+    padding: 3px 7px;
+    border: 1px solid #d8ddf5;
+    border-radius: 3px;
+    background: #f2f3ff;
+    color: #4b54a8;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+#brduUpdateModal .brdu-emri-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+#brduUpdateModal .brdu-existing-documents {
+    min-width: 0;
+    margin-top: 1px;
+}
+
+#brduUpdateModal .brdu-existing-documents-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 2px 0 4px;
+    color: #334155;
+    font-size: 10px;
+}
+
+#brduUpdateModal .brdu-existing-documents-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+#brduUpdateModal .brdu-existing-document-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    min-width: 0;
+    padding: 4px 7px;
+    border: 1px solid #e1e7ef;
+    border-radius: 4px;
+    background: #fff;
+}
+
+#brduUpdateModal .brdu-existing-document-info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+}
+
+#brduUpdateModal .brdu-existing-document-name {
+    overflow-wrap: anywhere;
+    color: #34445a;
+    font-size: 10.5px;
+}
+
+#brduUpdateModal .brdu-existing-document-info small {
+    color: var(--brdu-muted);
+    font-size: 9px;
+}
+
+#brduUpdateModal .brdu-existing-document-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+}
+
+#brduUpdateModal .brdu-existing-document-actions .brdu-view-document-action {
+    min-height: 22px;
+    padding: 3px 7px;
+    font-size: 9.5px;
+}
+
+#brduUpdateModal .brdu-selected-files {
+    max-height: 65px;
+    overflow-y: auto;
+    gap: 3px;
+    margin-top: 2px;
+}
+
+#brduUpdateModal .brdu-selected-file {
+    gap: 6px;
+    padding: 3px 6px;
+    margin: 0;
+    font-size: 10px;
+}
+
+#brduUpdateModal .brdu-selected-file-name {
+    font-size: 10px;
+}
+
+#brduUpdateModal .brdu-selected-file-size {
+    font-size: 9px;
+}
+
+#brduUpdateModal .brdu-remove-selected-file {
+    padding: 2px 6px;
+    font-size: 9px;
+}
+
+#brduUpdateModal .brdu-field-grow {
+    flex: 1 1 auto;
+}
+
+#brduUpdateModal .brdu-optional-label {
+    color: var(--brdu-muted);
+    font-weight: 400;
+}
+
+#brduUpdateModal .brdu-update-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 50px;
+    padding: 7px 16px;
+    background: #f8fafc;
+    border-top: 1px solid var(--brdu-border);
+}
+
+#brduUpdateModal .brdu-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+#brduUpdateModal .brdu-update-footer .brdu-btn {
+    min-height: 30px;
+    padding: 5px 14px;
+    font-size: 11px;
+}
+
+#brduUpdateModal .brdu-update-footer #saveBrduUpdate {
+    min-width: 82px;
+    min-height: 32px;
+    background: #1675b9;
+    border-color: #1675b9;
+}
+
+#brduUpdateModal .brdu-save-message {
+    flex: 1 1 auto;
+    font-size: 10.5px;
+}
+
+#brduUpdateModal .brdu-footer-note {
+    flex: 0 0 auto;
+    color: var(--brdu-muted);
+    font-size: 9.5px;
+    white-space: nowrap;
+}
+
+#brduUpdateModal .brdu-footer-note span {
+    color: #10b981;
+}
+
+@media (max-width: 760px) {
+    #brduUpdateModal.brdu-update-overlay {
+        padding: 7px;
+    }
+
+    #brduUpdateModal .brdu-update-modal {
+        width: 100%;
+        max-height: 96vh;
+    }
+
+    #brduUpdateModal .brdu-inline-details {
+        flex-wrap: wrap;
+    }
+
+    #brduUpdateModal .brdu-inline-item {
+        flex: 1 1 45%;
+    }
+
+    #brduUpdateModal .brdu-inline-divider {
+        display: none;
+    }
+
+    #brduUpdateModal .brdu-section-hint,
+    #brduUpdateModal .brdu-footer-note {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    #brduUpdateModal .brdu-form-grid,
+    #brduUpdateModal .brdu-two-col,
+    #brduUpdateModal .brdu-emri-controls {
+        grid-template-columns: 1fr;
+    }
+
+    #brduUpdateModal .brdu-update-body {
+        overflow-y: auto;
+    }
+
+    #brduUpdateModal .brdu-update-footer {
+        flex-wrap: wrap;
+    }
+
+    #brduUpdateModal .brdu-footer-actions {
+        margin-left: auto;
+    }
+}
+/* BRD Details - Keep all four fields in one row */
+.brdu-update-modal .brdu-inline-details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+}
+
+.brdu-update-modal .brdu-inline-item {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.brdu-update-modal .brdu-inline-label {
+    flex-shrink: 0;
+}
+
+.brdu-update-modal .brdu-inline-input {
+    min-width: 0;
+    width: 100%;
+}
+
+.brdu-update-modal .brdu-inline-divider {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .brdu-update-modal .brdu-inline-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* BRD Details - Force all 4 fields into one horizontal row */
+.brdu-update-modal .brdu-inline-details {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between;
+    gap: 10px !important;
+}
+
+.brdu-update-modal .brdu-inline-item {
+    display: flex !important;
+    flex: 1 1 25% !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    align-items: center;
+    gap: 4px;
+}
+
+.brdu-update-modal .brdu-inline-label {
+    flex-shrink: 0 !important;
+}
+
+.brdu-update-modal .brdu-inline-input {
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+.brdu-update-modal .brdu-inline-divider {
+    display: none !important;
+}
+
+/* ============================================================
+   100% ZOOM COMPACT DENSITY (MATCHES ~70% ZOOM FEEL)
+   ============================================================ */
+
+.brdu-page {
+    max-width: 100%;
+    padding: 10px 14px;
+    font-size: 12px;
+}
+
+.brdu-page-header {
+    margin-bottom: 10px;
+}
+
+.brdu-page-header h2 {
+    margin: 0 0 2px;
+    font-size: 18px;
+}
+
+.brdu-page-header p,
+.brdu-grid-heading p {
+    font-size: 11px;
+}
+
+.brdu-card {
+    margin-bottom: 10px;
+    padding: 11px 14px;
+    border-radius: 6px;
+}
+
+.brdu-section-heading,
+.brdu-grid-heading {
+    margin-bottom: 8px;
+}
+
+.brdu-section-heading h3,
+.brdu-grid-heading h3 {
+    font-size: 13.5px;
+}
+
+/* Filters */
+.brdu-filter-grid {
+    gap: 10px;
+}
+
+.brdu-field {
+    margin-bottom: 0;
+}
+
+.brdu-field label {
+    margin-bottom: 3px;
+    font-size: 11px;
+}
+
+.brdu-field input,
+.brdu-field select {
+    height: 30px;
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+.brdu-filter-actions {
+    margin-top: 8px;
+    gap: 7px;
+}
+
+/* Buttons */
+.brdu-btn {
+    min-height: 29px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+}
+
+/* Table density */
+.brdu-table {
+    min-width: 920px;
+    font-size: 11.5px;
+}
+
+.brdu-table th {
+    padding: 7px 8px;
+    font-size: 10.5px;
+}
+
+.brdu-table td {
+    padding: 6px 8px;
+}
+
+.brdu-status {
+    padding: 3px 7px;
+    font-size: 9.5px;
+}
+
+.brdu-icon-btn {
+    width: 26px;
+    height: 25px;
+    font-size: 13px;
+}
+
+.brdu-pagination {
+    margin-top: 9px;
+    font-size: 11px;
+}
+
+/* Modal overlay fix (keeps Edit popup centered above the page, never below the grid) */
+.brdu-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.brdu-modal-overlay[hidden] {
+    display: none !important;
+}
