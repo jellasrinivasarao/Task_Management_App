@@ -1787,7 +1787,7 @@ function renderBrdGrid() {
             const updateDate = formatDetailsDate(
                 getValue(
                     row,
-                    ["update_date", "created_at", "updated_at"],
+                    ["update_datetime", "created_at", "updated_at"],
                     null
                 )
             );
