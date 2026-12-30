@@ -2241,3 +2241,306 @@
 .brdu-modal-overlay[hidden] {
     display: none !important;
 }
+
+.brdu-brd-code-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #1675b9;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: inherit;
+    font-family: inherit;
+}
+
+.brdu-brd-code-link:hover {
+    color: #123b68;
+}
+
+/* ============================================================
+   VIEW MODAL ZOOM-OUT / COMPACT DENSITY (~70% AT 100% ZOOM)
+   ============================================================ */
+
+.brdu-view-modal {
+    width: 97vw;
+    max-width: 1560px;
+    max-height: 95vh;
+    font-size: 11.5px;
+}
+
+.brdu-view-modal .brdu-modal-header {
+    padding: 9px 16px;
+}
+
+.brdu-view-modal .brdu-modal-header h2 {
+    margin: 0 0 1px;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+.brdu-view-modal .brdu-modal-header p {
+    font-size: 10.5px;
+}
+
+.brdu-view-modal .brdu-modal-close {
+    width: 26px;
+    height: 26px;
+    font-size: 18px;
+}
+
+.brdu-view-body {
+    padding: 10px 14px;
+    background: #f5f8fc;
+}
+
+.brdu-view-section {
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+.brdu-view-section-heading {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+}
+
+.brdu-view-section-heading h3 {
+    font-size: 12.5px;
+}
+
+/* Section 1: denser 4-column KEY : VALUE layout */
+.brdu-view-modal .brdu-information-layout {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 14px;
+    row-gap: 8px;
+}
+
+.brdu-view-modal #brduBrdInformation .brdu-detail-item label,
+.brdu-view-modal .brdu-view-full-detail-heading {
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.brdu-view-modal #brduBrdInformation .brdu-detail-item strong,
+.brdu-view-modal .brdu-view-full-detail .brdu-view-description p {
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+/* Tables inside View Modal */
+.brdu-view-table {
+    min-width: 920px;
+    font-size: 11px;
+}
+
+.brdu-view-modal .brdu-table th {
+    padding: 6px 8px;
+    font-size: 10px;
+}
+
+.brdu-view-modal .brdu-table td {
+    padding: 5px 8px;
+    font-size: 11px;
+}
+
+.brdu-view-modal .brdu-table-message {
+    padding: 12px !important;
+}
+
+/* Section 6: Assignment History */
+.brdu-view-history-group {
+    margin-bottom: 8px;
+    padding: 8px 10px;
+}
+
+.brdu-view-history-item {
+    gap: 6px;
+}
+
+.brdu-view-history-item div {
+    padding: 6px 8px;
+}
+
+.brdu-view-modal .brdu-modal-footer {
+    padding: 8px 16px;
+}
+
+.brdu-view-modal .brdu-btn {
+    min-height: 29px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+}
+
+/* Remove button - EMRI and Vendor */
+.brdu-remove-document-action {
+    background-color: #dc3545;
+    border: 1px solid #dc3545;
+    color: #ffffff;
+}
+
+.brdu-remove-document-action:hover {
+    background-color: #b02a37;
+    border-color: #b02a37;
+    color: #ffffff;
+}
+
+/* Vendor ID - normal blue hyperlink */
+.brdu-vendor-id-link {
+    color: #007bff !important;
+    text-decoration: underline !important;
+    cursor: pointer;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font: inherit;
+    display: inline;
+}
+
+.brdu-vendor-id-link:hover {
+    color: #0056b3 !important;
+    text-decoration: underline !important;
+}
+
+
+/* ============================================================
+   VENDOR HISTORY MODAL
+   ============================================================ */
+
+#brduVendorHistoryModal {
+    z-index: 1060;
+}
+
+#brduVendorHistoryModal .brdu-view-modal {
+    width: 95%;
+    max-width: 1250px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#brduVendorHistoryModal .brdu-modal-body {
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+
+#brduVendorHistoryModal .brdu-view-section {
+    margin-bottom: 24px;
+}
+
+#brduVendorHistoryModal .brdu-view-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #dce4ed;
+}
+
+#brduVendorHistoryModal .brdu-view-section-heading h3 {
+    margin: 0;
+    color: #123b68;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Vendor information */
+
+#brduVendorInformation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px;
+    background: #f7f9fc;
+    border: 1px solid #e1e8f0;
+    border-radius: 6px;
+}
+
+/* Vendor history and documents tables */
+
+#brduVendorHistoryModal .brdu-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#brduVendorHistoryModal .brdu-view-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#brduVendorHistoryModal .brdu-view-table th {
+    background: #edf2f7;
+    color: #123b68;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 11px 12px;
+}
+
+#brduVendorHistoryModal .brdu-view-table td {
+    padding: 10px 12px;
+    vertical-align: middle;
+}
+
+#brduVendorHistoryModal .brdu-view-table tbody tr:hover {
+    background: #f5f9fd;
+}
+
+/* Vendor document View hyperlink */
+
+.brdu-vendor-document-view {
+    display: inline;
+    color: #007bff !important;
+    text-decoration: underline !important;
+    cursor: pointer;
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font: inherit;
+    white-space: nowrap;
+}
+
+.brdu-vendor-document-view:hover {
+    color: #0056b3 !important;
+    text-decoration: underline !important;
+}
+
+/* Empty/loading messages */
+
+#brduVendorHistoryModal .brdu-table-message {
+    text-align: center;
+    color: #6c757d;
+    padding: 18px;
+}
+
+/* Modal footer */
+
+#brduVendorHistoryModal .brdu-modal-footer {
+    flex-shrink: 0;
+    padding: 14px 24px;
+    border-top: 1px solid #e1e8f0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    #brduVendorHistoryModal .brdu-view-modal {
+        width: 98%;
+        max-height: 95vh;
+    }
+
+    #brduVendorHistoryModal .brdu-modal-body {
+        padding: 14px;
+    }
+
+    #brduVendorInformation {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    #brduVendorInformation {
+        grid-template-columns: 1fr;
+    }
+}

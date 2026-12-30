@@ -86,6 +86,7 @@
                         <th>S.No</th>
                         <th>BRD Code</th>
                         <th>BRD Name</th>
+                        <th>vendor_id</th>
                         <th>SPOC</th>
                         <th>State</th>
                         <th>Project</th>
@@ -184,7 +185,7 @@
                         </thead>
                         <tbody id="brduAssignmentsBody">
                             <tr>
-                                <td colspan="8" class="brdu-table-message">Loading SPOC assignments...</td>
+                                <td colspan="9" class="brdu-table-message">Loading SPOC assignments...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -232,17 +233,19 @@
                             <tr>
                                 <th>S.No</th>
                                 <th>Document Name</th>
+                                <th>Source</th>    
                                 <th>Type</th>
                                 <th>Version</th>
                                 <th>Uploaded By</th>
                                 <th>Uploaded Date</th>
                                 <th>Review Status</th>
+                                <th>Active</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody id="brduDocumentsBody">
                             <tr>
-                                <td colspan="8" class="brdu-table-message">Loading documents...</td>
+                                <td colspan="10" class="brdu-table-message">Loading documents...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -331,12 +334,13 @@
                             <th>Uploaded By</th>
                             <th>Uploaded Date</th>
                             <th>Review Status</th>
+                            <th>Active</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody id="brduDocumentsPopupBody">
                         <tr>
-                            <td colspan="8" class="brdu-table-message">Loading documents...</td>
+                            <td colspan="9" class="brdu-table-message">Loading documents...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -351,7 +355,121 @@
 
 
 <!-- =========================================================
-     3. BRD WORK UPDATE MODAL
+     3. VENDOR HISTORY MODAL
+     ========================================================= -->
+
+<div class="brdu-modal-overlay" id="brduVendorHistoryModal" hidden>
+    <div class="brdu-modal brdu-view-modal">
+
+        <div class="brdu-modal-header">
+            <div>
+                <h2>Vendor History &amp; Documents</h2>
+                <p id="brduVendorHistorySubtitle">
+                    Vendor update history
+                </p>
+            </div>
+
+            <button type="button"
+                    class="brdu-modal-close"
+                    id="closeBrduVendorHistoryModal"
+                    aria-label="Close">&times;</button>
+        </div>
+
+        <div class="brdu-modal-body brdu-view-body">
+
+            <!-- VENDOR INFORMATION -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>1. Vendor Information</h3>
+                </div>
+
+                <div class="brdu-detail-grid"
+                     id="brduVendorInformation">
+                    <div class="brdu-table-message">
+                        Loading vendor information...
+                    </div>
+                </div>
+            </section>
+
+            <!-- VENDOR UPDATE HISTORY -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>2. Vendor Update History</h3>
+                </div>
+
+                <div class="brdu-table-wrapper">
+                    <table class="brdu-table brdu-view-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Update ID</th>
+                                <th>Vendor Remarks</th>
+                                <th>Updated By</th>
+                                <th>Updated Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="brduVendorHistoryBody">
+                            <tr>
+                                <td colspan="5"
+                                    class="brdu-table-message">
+                                    Loading vendor history...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- VENDOR DOCUMENTS -->
+            <section class="brdu-view-section">
+                <div class="brdu-view-section-heading">
+                    <h3>3. Vendor Documents</h3>
+                </div>
+
+                <div class="brdu-table-wrapper">
+                    <table class="brdu-table brdu-view-table">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Document Name</th>
+                                <th>Type</th>
+                                <th>File Size</th>
+                                <th>Uploaded By</th>
+                                <th>Uploaded Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="brduVendorDocumentsBody">
+                            <tr>
+                                <td colspan="7"
+                                    class="brdu-table-message">
+                                    Loading vendor documents...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="brdu-modal-footer">
+            <button type="button"
+                    class="brdu-btn brdu-btn-light"
+                    id="closeBrduVendorHistoryFooter">
+                Close
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+
+<!-- =========================================================
+     3. BRD WORK UPDATE MODAL  edit
      ========================================================= -->
 
 <div class="brdu-modal-overlay brdu-update-overlay" id="brduUpdateModal" hidden>
@@ -479,6 +597,7 @@
                                 <input type="file" id="brduVendorFiles" name="vendor_files" multiple accept="*/*">
                                 <small class="brdu-field-help">Multiple files, max 20 MB each.</small>
                                 <div id="brduVendorSelectedFiles" class="brdu-selected-files"></div>
+                                <div id="brduVendorExistingDocuments" class="brdu-existing-documents"></div>
                             </div>
 
                             <div class="brdu-field brdu-field-grow">
@@ -524,5 +643,5 @@
 {% endblock %}
 
 {% block page_js %}
-<script src="{{ url_for('static', filename='js/brd_updates/brd_updates.js') }}?v=20261221"></script>
+<script src="{{ url_for('static', filename='js/brd_updates/brd_updates.js') }}?v=202612301720"></script>
 {% endblock %}

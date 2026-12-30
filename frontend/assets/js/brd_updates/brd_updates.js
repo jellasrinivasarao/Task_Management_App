@@ -3,7 +3,8 @@
    BRD UPDATES MODULE
    File: static/js/brd_updates/brd_updates.js
    ============================================================ */
-
+// console.log("BRD UPDATES JS FILE LOADED - TEST 123");
+// alert("BRD Updates JavaScript loaded");
 (function () {
     "use strict";
 
@@ -27,7 +28,11 @@
         BRD_STATUS_HISTORY: "/api/brd/",
         ASSIGNMENT_HISTORY: "/api/brd/assignments/",
 
-        UPDATE_DOCUMENTS: "/api/brd-updates/documents/"
+        UPDATE_DOCUMENTS: "/api/brd-updates/documents/",
+        VENDOR_HISTORY: "/api/brd-updates/vendor-history/",
+        VENDOR_DOCUMENT_VIEW: "/api/brd-updates/vendor-documents/",
+
+
     };
 
     var state = {
@@ -65,7 +70,13 @@
         viewRequestId: 0,
         documentsRequestId: 0,
         updateRequestId: 0,
-        historyRequestId: 0
+        historyRequestId: 0,
+        // Vendor History
+        currentVendorBrdId: null,
+        currentVendorId: null,
+        vendorHistoryRequestId: 0,
+        vendorHistory: [],
+        vendorHistoryDocuments: []
     };
 
     /*
@@ -73,6 +84,7 @@
      * browser file input. This allows cumulative browsing.
      */
     var selectedUpdateFiles = [];
+    var selectedVendorFiles = [];
 
     /* ========================================================
        1. COMMON HELPERS
@@ -452,21 +464,36 @@
         );
     }
 
-    function getDocumentName(doc) {
-        return getValue(
-            doc,
-            ["document_name", "file_name", "original_file_name"],
-            "Document"
-        );
+function getDocumentName(doc) {
+    return getValue(
+        doc,
+        ["document_name", "file_name", "original_file_name"],
+        "Document"
+    );
+}
+
+function getDocumentId(doc) {
+    if (!doc) {
+        return "";
     }
 
-    function getDocumentId(doc) {
-        return getValue(
-            doc,
-            ["document_id", "brd_document_id", "id"]
-        );
+    if (String(doc.source || "").toUpperCase() === "VENDOR") {
+        return getValue(doc, ["vendor_document_id"]);
     }
 
+    return getValue(
+        doc,
+        ["document_id", "brd_document_id", "id"]
+    );
+}
+
+function isDocumentActive(doc) {
+    return Number(getValue(doc, ["is_active"], 0)) === 1;
+}
+
+function getDocumentSource(doc) {
+    return String(getValue(doc, ["source"], "EMRI")).toUpperCase();
+}
     function getDocumentArray(data) {
         return getArray(
             data,
@@ -644,6 +671,7 @@
         state.records.forEach(function (record, index) {
             var brdId = getValue(record, ["brd_id", "id"]);
             var brdCode = getValue(record, ["brd_code"], "-");
+            var vendorId = getValue(record, ["vendor_id"], "-");
             var brdName = getRecordBrdName(record);
 
             var spocName = getValue(
@@ -669,9 +697,48 @@
 
             html += "<tr>";
             html += "<td>" + (start + index + 1) + "</td>";
-            html += '<td><strong>' + escapeHtml(brdCode) + "</strong></td>";
+            // html += '<td><strong>' + escapeHtml(brdCode) + "</strong></td>";
+          html += '<td>';
+
+        if (hasPermission("canView")) {
+            html +=
+                '<button type="button" ' +
+                'class="brdu-brd-code-link" ' +
+                'data-action="view" ' +
+                'data-brd-id="' + escapeHtml(brdId) + '">' +
+                escapeHtml(brdCode) +
+                '</button>';
+        } else {
+            html += '<strong>' + escapeHtml(brdCode) + '</strong>';
+        }
+
+        html += '</td>';
             html += "<td>" + escapeHtml(brdName) + "</td>";
+
+            html += '<td>';
+
+if (
+    vendorId !== null &&
+    vendorId !== undefined &&
+    String(vendorId).trim() !== "" &&
+    vendorId !== "-"
+) {
+    html +=
+        '<a href="#" ' +
+        'class="brdu-vendor-id-link" ' +
+        'data-action="vendor-view" ' +
+        'data-brd-id="' + escapeHtml(brdId) + '" ' +
+        'data-vendor-id="' + escapeHtml(vendorId) + '">' +
+        escapeHtml(vendorId) +
+        '</a>';
+} else {
+    html += '-';
+}
+
+html += '</td>';
+      
             html += "<td>" + escapeHtml(spocName) + "</td>";
+            
             html += "<td>" + escapeHtml(stateName) + "</td>";
             html += "<td>" + escapeHtml(projectName) + "</td>";
 
@@ -1055,119 +1122,598 @@
     /* ========================================================
        9. SHARED DOCUMENT RENDERING
        ======================================================== */
+function renderBrdDocuments(documents, brdId) {
+    var body = byId("brduDocumentsBody");
 
-    function renderBrdDocuments(documents, brdId) {
-        var body = byId("brduDocumentsBody");
-
-        if (!body) {
-            return;
-        }
-
-        if (!documents.length) {
-            body.innerHTML = viewEmptyRow(
-                8,
-                "No documents found for this BRD."
-            );
-            return;
-        }
-
-        var html = "";
-
-        documents.forEach(function (doc, index) {
-            var documentId = getDocumentId(doc);
-
-            html += "<tr>";
-            html += "<td>" + (index + 1) + "</td>";
-
-            html += '<td><span class="brdu-view-document-name">' +
-                escapeHtml(getDocumentName(doc)) +
-                "</span></td>";
-
-            html += "<td>" + escapeHtml(getValue(
-                doc,
-                ["document_type", "file_extension"],
-                "-"
-            )) + "</td>";
-
-            html += "<td>" + escapeHtml(getValue(doc, ["version_number"], "-")) + "</td>";
-            html += "<td>" + escapeHtml(getValue(doc, ["uploaded_by_name", "uploaded_by"], "-")) + "</td>";
-            html += "<td>" + escapeHtml(formatDateTime(getValue(doc, ["uploaded_at"], ""))) + "</td>";
-            html += "<td>" + escapeHtml(getValue(doc, ["review_status_name", "review_status"], "-")) + "</td>";
-            html += "<td>";
-
-            if (documentId) {
-                html +=
-                    '<button type="button" class="brdu-view-document-action" ' +
-                    'data-action="open-document" data-brd-id="' +
-                    escapeHtml(brdId) +
-                    '" data-document-id="' + escapeHtml(documentId) + '">' +
-                    "View Document</button>";
-            } else {
-                html += "-";
-            }
-
-            html += "</td></tr>";
-        });
-
-        body.innerHTML = html;
+    if (!body) {
+        return;
     }
 
-    /* ========================================================
-       9A. DOCUMENTS POPUP
-       ======================================================== */
+    if (!documents || !documents.length) {
+        body.innerHTML = viewEmptyRow(
+            9,
+            "No documents found for this BRD."
+        );
+        return;
+    }
+
+    var html = "";
+
+    documents.forEach(function (doc, index) {
+        var documentId = getDocumentId(doc);
+        var source = String(doc.source || "EMRI").toUpperCase();
+        var isActive = Number(doc.is_active) === 1;
+
+        html += "<tr>";
+
+        // S.No
+        html += "<td>" + (index + 1) + "</td>";
+
+        // Document Name
+        html += '<td><span class="brdu-view-document-name">' +
+            escapeHtml(getDocumentName(doc)) +
+            "</span></td>";
+        //Source
+        html += "<td>" + escapeHtml(source) + "</td>";    
+
+        // Document Type
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["document_type", "file_extension"],
+            "-"
+        )) + "</td>";
+
+        // Version
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["version_number"],
+            "-"
+        )) + "</td>";
+
+        // Uploaded By
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["uploaded_by_name", "uploaded_by"],
+            "Unknown User"
+        )) + "</td>";
+
+        // Uploaded Date
+        html += "<td>" + escapeHtml(formatDateTime(
+            getValue(doc, ["uploaded_at"], "")
+        )) + "</td>";
+
+        // Review Status
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["review_status_name", "review_status"],
+            "-"
+        )) + "</td>";
+
+        // Active / Inactive
+        html += '<td><span class="' +
+            (isActive
+                ? "brdu-status-completed"
+                : "brdu-status-blocked") +
+            '">' +
+            (isActive ? "Active" : "Inactive") +
+            "</span></td>";
+
+        // Action
+        html += "<td>";
+
+        if (isActive && documentId) {
+            html +=
+                '<button type="button" class="brdu-view-document-action" ' +
+                'data-action="open-document" ' +
+                'data-source="' + escapeHtml(source) + '" ' +
+                'data-brd-id="' + escapeHtml(brdId) + '" ' +
+                'data-document-id="' + escapeHtml(documentId) + '">' +
+                "View Document</button>";
+        } else {
+            html += "-";
+        }
+
+        html += "</td>";
+
+        html += "</tr>";
+    });
+
+    body.innerHTML = html;
+}
+
 
     function renderBrdDocumentsPopup(documents, brdId) {
-        var body = byId("brduDocumentsPopupBody");
+    var body = byId("brduDocumentsPopupBody");
 
-        if (!body) {
-            return;
+    if (!body) {
+        return;
+    }
+
+    if (!documents || !documents.length) {
+        setTableMessage(body, 9, "No documents found for this BRD.");
+        return;
+    }
+
+    var html = "";
+
+    documents.forEach(function (doc, index) {
+        var documentId = getDocumentId(doc);
+        var source = String(doc.source || "EMRI").toUpperCase();
+        var isActive = Number(doc.is_active) === 1;
+
+        html += "<tr>";
+        html += "<td>" + (index + 1) + "</td>";
+
+        html += '<td><span class="brdu-view-document-name">' +
+            escapeHtml(getDocumentName(doc)) +
+            "</span></td>";
+
+         html += "<td>" + escapeHtml(source) + "</td>";   
+
+        html += "<td>" + escapeHtml(getValue(
+            doc, ["document_type", "file_extension"], "-"
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(getValue(
+            doc, ["version_number"], "-"
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(getValue(
+            doc, ["uploaded_by_name"], "Unknown User"
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(formatDateTime(
+            getValue(doc, ["uploaded_at"], "")
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(getValue(
+            doc, ["review_status_name", "review_status"], "-"
+        )) + "</td>";
+
+        html += '<td><span class="' +
+            (isActive ? "brdu-status-completed" : "brdu-status-blocked") +
+            '">' + (isActive ? "Active" : "Inactive") +
+            "</span></td>";
+
+        html += "<td>";
+
+        if (isActive && documentId) {
+            html +=
+                '<button type="button" class="brdu-view-document-action" ' +
+                'data-action="open-document" ' +
+                'data-source="' + escapeHtml(source) + '" ' +
+                'data-brd-id="' + escapeHtml(brdId) + '" ' +
+                'data-document-id="' + escapeHtml(documentId) + '">' +
+                "View Document</button>";
+        } else {
+            html += "-";
         }
 
-        if (!documents.length) {
-            setTableMessage(body, 8, "No documents found for this BRD.");
-            return;
+        html += "</td></tr>";
+    });
+
+    body.innerHTML = html;
+}
+    
+
+function renderBrdDocuments(documents, brdId) {
+    var body = byId("brduDocumentsBody");
+
+    if (!body) {
+        return;
+    }
+
+    if (!documents.length) {
+        body.innerHTML = viewEmptyRow(
+            9,
+            "No documents found for this BRD."
+        );
+        return;
+    }
+
+    var html = "";
+
+    documents.forEach(function (doc, index) {
+        var documentId = getDocumentId(doc);
+        var isActive = Number(doc.is_active) === 1;
+
+        html += "<tr>";
+        html += "<td>" + (index + 1) + "</td>";
+
+        html += '<td><span class="brdu-view-document-name">' +
+            escapeHtml(getDocumentName(doc)) +
+            "</span></td>";
+
+       html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["source"],
+            "EMRI"
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["document_type", "file_extension"],
+            "-"
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["version_number"],
+            "-"
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["uploaded_by_name"],
+            "Unknown User"
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(formatDateTime(
+            getValue(doc, ["uploaded_at"], "")
+        )) + "</td>";
+
+        html += "<td>" + escapeHtml(getValue(
+            doc,
+            ["review_status_name", "review_status"],
+            "-"
+        )) + "</td>";
+
+      html += '<td><span class="' +
+            (isActive
+                ? "brdu-status-completed"
+                : "brdu-status-blocked") +
+            '">' +
+            (isActive ? "Active" : "Inactive") +
+            "</span></td>";
+
+        html += "<td>";
+
+               if (isActive && documentId) {
+            html +=
+                '<button type="button" class="brdu-view-document-action" ' +
+                'data-action="open-document" ' +
+                'data-source="' + escapeHtml(String(doc.source || "EMRI").toUpperCase()) + '" ' +
+                'data-brd-id="' + escapeHtml(brdId) + '" ' +
+                'data-document-id="' + escapeHtml(documentId) + '">' +
+                "View Document</button>";
+        } else {
+            html += "-";
         }
+        html += "</td></tr>";
+    });
 
-        var html = "";
+    body.innerHTML = html;
+}
 
-        documents.forEach(function (doc, index) {
-            var documentId = getDocumentId(doc);
+        
+         /* ========================================================
+            9A. VENDOR HISTORY
+            ======================================================== */
 
-            html += "<tr>";
-            html += "<td>" + (index + 1) + "</td>";
+                
+        function openVendorHistory(brdId, vendorId) {
 
-            html += '<td><span class="brdu-view-document-name">' +
-                escapeHtml(getDocumentName(doc)) +
-                "</span></td>";
+            // console.log("VENDOR HISTORY FUNCTION CALLED");
+            // console.log("BRD ID:", brdId);
+            // console.log("VENDOR ID:", vendorId);
+            // alert("Vendor History Function Called");
 
-            html += "<td>" + escapeHtml(getValue(
-                doc,
-                ["document_type", "file_extension"],
-                "-"
-            )) + "</td>";
-
-            html += "<td>" + escapeHtml(getValue(doc, ["version_number"], "-")) + "</td>";
-            html += "<td>" + escapeHtml(getValue(doc, ["uploaded_by_name", "uploaded_by"], "-")) + "</td>";
-            html += "<td>" + escapeHtml(formatDateTime(getValue(doc, ["uploaded_at"], ""))) + "</td>";
-            html += "<td>" + escapeHtml(getValue(doc, ["review_status_name", "review_status"], "-")) + "</td>";
-            html += "<td>";
-
-            if (documentId) {
-                html +=
-                    '<button type="button" class="brdu-btn brdu-document-open" ' +
-                    'data-action="open-document" data-brd-id="' +
-                    escapeHtml(brdId) +
-                    '" data-document-id="' + escapeHtml(documentId) + '">' +
-                    "Open</button>";
-            } else {
-                html += "-";
+            if (!hasPermission("canView")) {
+                alert("You do not have permission to view Vendor history.");
+                return;
             }
 
-            html += "</td></tr>";
-        });
+            if (!brdId || !vendorId) {
+                alert("BRD ID or Vendor ID is missing.");
+                return;
+            }
 
-        body.innerHTML = html;
+            var requestId = ++state.vendorHistoryRequestId;
+
+            state.currentVendorBrdId = brdId;
+            state.currentVendorId = vendorId;
+
+            var subtitle = byId("brduVendorHistorySubtitle");
+            var historyBody = byId("brduVendorHistoryBody");
+            var documentsBody = byId("brduVendorDocumentsBody");
+
+            if (subtitle) {
+                subtitle.textContent =
+                    "BRD ID: " + brdId + " | Vendor ID: " + vendorId;
+            }
+
+            setTableMessage(historyBody, 5, "Loading Vendor history...");
+            setTableMessage(documentsBody, 7, "Loading Vendor documents...");
+
+            /* Reset Vendor Information */
+            var vendorInfo = byId("brduVendorInformation");
+
+            if (vendorInfo) {
+                vendorInfo.innerHTML = "Loading vendor information...";
+            }
+
+            openModal("brduVendorHistoryModal");
+
+            var url = API.VENDOR_HISTORY +
+                encodeURIComponent(brdId) +
+                "?vendor_id=" + encodeURIComponent(vendorId);
+
+            return apiRequest(url)
+                .then(function (data) {
+
+                    console.log("VENDOR HISTORY API RESPONSE:", data);
+                    console.log("CURRENT REQUEST ID:", state.vendorHistoryRequestId);
+                    console.log("REQUEST ID:", requestId);
+                    console.log("VENDOR INFORMATION ELEMENT:", vendorInfo);
+
+                    if (
+                        requestId !== state.vendorHistoryRequestId ||
+                        String(state.currentVendorBrdId) !== String(brdId) ||
+                        String(state.currentVendorId) !== String(vendorId)
+                    ) {
+                        return;
+                    }
+
+                //     if (
+                //     requestId !== state.vendorHistoryRequestId ||
+                //     String(state.currentVendorBrdId) !== String(brdId) ||
+                //     String(state.currentVendorId) !== String(vendorId)
+                // ) {
+                //     console.error("VENDOR HISTORY REQUEST REJECTED:", {
+                //         requestId: requestId,
+                //         currentRequestId: state.vendorHistoryRequestId,
+                //         currentBrdId: state.currentVendorBrdId,
+                //         currentVendorId: state.currentVendorId
+                //     });
+
+                //     return;
+                // }
+
+                    /* Extract actual API response data */
+                    var responseData = data.data || data;
+
+                    console.log("VENDOR HISTORY API RESPONSE:", data);
+                    console.log("VENDOR HISTORY RESPONSE DATA:", responseData);
+                    console.log("VENDOR INFORMATION ELEMENT:", vendorInfo);
+                    console.log("BRD ID:", responseData.brd_id);
+                    console.log("VENDOR ID:", responseData.vendor_id);
+
+                    /* Populate Vendor Information */
+
+                    
+                    if (vendorInfo) {
+
+                        vendorInfo.innerHTML =
+
+                            '<div class="brdu-detail-item">' +
+                                '<span class="brdu-detail-label">BRD ID</span>' +
+                                '<span class="brdu-detail-value">' +
+                                    escapeHtml(responseData.brd_id || brdId) +
+                                '</span>' +
+                            '</div>' +
+
+                            '<div class="brdu-detail-item">' +
+                                '<span class="brdu-detail-label">Vendor ID</span>' +
+                                '<span class="brdu-detail-value">' +
+                                    escapeHtml(responseData.vendor_id || vendorId) +
+                                '</span>' +
+                            '</div>';
+                    }
+                    // if (vendorInfo) {
+
+                    //     vendorInfo.innerHTML =
+                    //         '<div><strong>BRD ID :</strong> ' +
+                    //         escapeHtml(String(responseData.brd_id || brdId)) +
+                    //         '</div>' +
+
+                    //         '<div><strong>Vendor ID :</strong> ' +
+                    //         escapeHtml(String(responseData.vendor_id || vendorId)) +
+                    //         '</div>';
+
+                    //     console.log(
+                    //         "VENDOR INFORMATION HTML:",
+                    //         vendorInfo.innerHTML
+                    //     );
+
+                    // } else {
+                    //     console.error(
+                    //         "Element brduVendorInformation was not found."
+                    //     );
+                    // }
+                                                
+
+                    /* Bind Vendor history */
+                    state.vendorHistory = getArray(
+                        responseData,
+                        ["history", "vendor_history", "records"]
+                    );
+
+                    /* Bind Vendor documents */
+                    state.vendorHistoryDocuments = getArray(
+                        responseData,
+                        ["documents", "vendor_documents", "files"]
+                    );
+
+                    /* Render Vendor history */
+                    renderVendorHistory(state.vendorHistory);
+
+                    /* Render Vendor documents */
+                    renderVendorHistoryDocuments(
+                        state.vendorHistoryDocuments,
+                        brdId,
+                        vendorId
+                    );
+
+                })
+                .catch(function (error) {
+
+                    if (requestId !== state.vendorHistoryRequestId) {
+                        return;
+                    }
+
+                    if (vendorInfo) {
+                        vendorInfo.textContent =
+                            "Unable to load vendor information.";
+                    }
+
+                    setTableMessage(
+                        historyBody,
+                        5,
+                        "Unable to load Vendor history: " + error.message
+                    );
+
+                    setTableMessage(
+                        documentsBody,
+                        7,
+                        "Unable to load Vendor documents."
+                    );
+
+                    console.error("Vendor history error:", error);
+                });
+        }
+
+
+
+function renderVendorHistory(history) {
+
+    var body = byId("brduVendorHistoryBody");
+
+    if (!body) return;
+
+    if (!history || !history.length) {
+        setTableMessage(body, 5, "No Vendor history found.");
+        return;
     }
+
+    var html = "";
+
+    history.forEach(function (item, index) {
+
+        html += "<tr>";
+
+        html += "<td>" + (index + 1) + "</td>";
+
+        html += "<td>" +
+            escapeHtml(getValue(item, ["update_id"], "-")) +
+            "</td>";
+
+        html += "<td>" +
+            escapeHtml(getValue(item, ["vendor_remarks"], "-")) +
+            "</td>";
+
+        html += "<td>" +
+            escapeHtml(getValue(
+                item,
+                ["created_by_name", "created_by"],
+                "-"
+            )) +
+            "</td>";
+
+        html += "<td>" +
+            escapeHtml(formatDateTime(
+                getValue(item, ["created_at"], "")
+            )) +
+            "</td>";
+
+        html += "</tr>";
+    });
+
+    body.innerHTML = html;
+}
+
+
+function renderVendorHistoryDocuments(documents, brdId, vendorId) {
+
+    var body = byId("brduVendorDocumentsBody");
+
+    if (!body) return;
+
+    if (!documents || !documents.length) {
+        setTableMessage(body, 7, "No Vendor documents found.");
+        return;
+    }
+
+    var html = "";
+
+    documents.forEach(function (doc, index) {
+
+        var documentId = getValue(
+            doc,
+            ["vendor_document_id"]
+        );
+
+        html += "<tr>";
+
+        html += "<td>" + (index + 1) + "</td>";
+
+        html += "<td>" +
+            escapeHtml(getDocumentName(doc)) +
+            "</td>";
+
+        html += "<td>" +
+            escapeHtml(getValue(doc, ["file_extension"], "-")) +
+            "</td>";
+
+        html += "<td>" +
+            escapeHtml(getValue(doc, ["file_size"], "-")) +
+            "</td>";
+
+        html += "<td>" +
+            escapeHtml(getValue(
+                doc,
+                ["uploaded_by_name", "uploaded_by"],
+                "-"
+            )) +
+            "</td>";
+
+        html += "<td>" +
+            escapeHtml(formatDateTime(
+                getValue(doc, ["uploaded_at"], "")
+            )) +
+            "</td>";
+
+        html += "<td>";
+
+        if (documentId) {
+
+            html += '<a href="#" class="brdu-vendor-document-view" ' +
+                'data-action="vendor-document-view" ' +
+                'data-brd-id="' + escapeHtml(brdId) + '" ' +
+                'data-vendor-id="' + escapeHtml(vendorId) + '" ' +
+                'data-document-id="' + escapeHtml(documentId) + '">' +
+                'View</a>';
+
+        } else {
+            html += "-";
+        }
+
+        html += "</td></tr>";
+    });
+
+    body.innerHTML = html;
+}
+
+
+function openVendorHistoryDocument(brdId, documentId, vendorId) {
+
+    if (!brdId || !documentId || !vendorId) {
+        alert("Vendor document reference is missing.");
+        return;
+    }
+
+    var url = API.VENDOR_DOCUMENT_VIEW +
+        encodeURIComponent(brdId) + "/" +
+        encodeURIComponent(documentId) +
+        "/view?vendor_id=" + encodeURIComponent(vendorId);
+
+    var newWindow = window.open(url, "_blank");
+
+    if (!newWindow) {
+        alert("Popup blocked. Opening document in this tab.");
+        window.location.href = url;
+    }
+}
+
 
     /* ========================================================
        9B. LOAD SHARED DOCUMENTS
@@ -1247,32 +1793,36 @@
     /* ========================================================
        9C. OPEN SHARED DOCUMENT
        ======================================================== */
+function openDocument(brdId, documentId, source) {
+    source = String(source || "EMRI").toUpperCase();
 
-    function openDocument(brdId, documentId) {
-        console.log("Document opening requested:", {
-            brdId: brdId,
-            documentId: documentId
-        });
+    if (!brdId || !documentId) {
+        alert("Document reference is missing.");
+        return;
+    }
 
-        if (!brdId || !documentId) {
-            alert("Document reference is missing.");
-            return;
-        }
+    var url;
 
-        var url = API.UPDATE_DOCUMENTS +
+    if (source === "VENDOR") {
+        url = "/api/brd-updates/vendor-documents/" +
             encodeURIComponent(brdId) + "/" +
             encodeURIComponent(documentId) +
             "/view";
-
-        console.log("Document URL:", url);
-
-        var newWindow = window.open(url, "_blank");
-
-        if (!newWindow) {
-            alert("Popup blocked. Opening document in this tab.");
-            window.location.href = url;
-        }
+    } else {
+        url = API.UPDATE_DOCUMENTS +
+            encodeURIComponent(brdId) + "/" +
+            encodeURIComponent(documentId) +
+            "/view";
     }
+
+    var newWindow = window.open(url, "_blank");
+
+    if (!newWindow) {
+        alert("Popup blocked. Opening document in this tab.");
+        window.location.href = url;
+    }
+}
+  
 
     /* ========================================================
        9D. REFRESH DOCUMENT VIEWS
@@ -1356,47 +1906,59 @@
        9E. REMOVE SHARED DOCUMENT
        ======================================================== */
 
-    function removeSharedDocument(brdId, documentId) {
-        if (!hasPermission("canDelete")) {
-            alert("You do not have permission to remove documents.");
-            return Promise.resolve(false);
-        }
+function removeSharedDocument(brdId, documentId, source) {
 
-        if (!brdId || !documentId) {
-            alert("Document reference is missing.");
-            return Promise.resolve(false);
-        }
+    source = String(source || "EMRI").toUpperCase();
 
-        if (!window.confirm(
-            "Are you sure you want to remove this document?\n\n" +
-            "It will no longer be visible in Main BRD Management " +
-            "or BRD Work Update."
-        )) {
-            return Promise.resolve(false);
-        }
+    if (!hasPermission("canDelete")) {
+        alert("You do not have permission to remove documents.");
+        return Promise.resolve(false);
+    }
 
-        var url = API.UPDATE_DOCUMENTS +
+    if (!brdId || !documentId) {
+        alert("Document reference is missing.");
+        return Promise.resolve(false);
+    }
+
+    if (!window.confirm(
+        "Are you sure you want to remove this document?"
+    )) {
+        return Promise.resolve(false);
+    }
+
+    var url;
+
+    if (source === "VENDOR") {
+        url = "/api/brd-updates/vendor-documents/" +
             encodeURIComponent(documentId) +
             "/remove";
-
-        return apiRequest(url, {
-            method: "POST",
-            body: {
-                remarks: "Document removed from BRD Work Update."
-            }
-        }).then(function (data) {
-            alert(data.message || "Document removed successfully.");
-
-            return refreshDocumentViews(brdId).then(function () {
-                return true;
-            });
-
-        }).catch(function (error) {
-            alert("Unable to remove document: " + error.message);
-            console.error("Document removal error:", error);
-            return false;
-        });
+    } else {
+        url = API.UPDATE_DOCUMENTS +
+            encodeURIComponent(documentId) +
+            "/remove";
     }
+
+    return apiRequest(url, {
+        method: "POST",
+        body: {
+            remarks: "Document removed from BRD Work Update."
+        }
+    }).then(function (data) {
+
+        alert(data.message || "Document removed successfully.");
+
+        return refreshDocumentViews(brdId).then(function () {
+            return true;
+        });
+
+    }).catch(function (error) {
+
+        alert("Unable to remove document: " + error.message);
+        console.error("Document removal error:", error);
+
+        return false;
+    });
+}
 
     /* ========================================================
        10. BRD STATUS HISTORY
@@ -2307,6 +2869,114 @@
         renderSelectedFiles();
     }
 
+
+/* ========================================================
+   15C. VENDOR FILE SELECTION
+   ======================================================== */
+
+function clearSelectedVendorFiles() {
+    selectedVendorFiles = [];
+
+    var fileInput = byId("brduVendorFiles");
+    var container = byId("brduVendorSelectedFiles");
+
+    if (fileInput) {
+        fileInput.value = "";
+    }
+
+    if (container) {
+        container.innerHTML = "";
+    }
+}
+
+function handleVendorFileSelection() {
+    var fileInput = byId("brduVendorFiles");
+
+    if (!fileInput || !fileInput.files) {
+        return;
+    }
+
+    var newlySelectedFiles = Array.prototype.slice.call(
+        fileInput.files
+    );
+
+    newlySelectedFiles.forEach(function (file) {
+        var alreadySelected = selectedVendorFiles.some(
+            function (existingFile) {
+                return (
+                    existingFile.name === file.name &&
+                    existingFile.size === file.size &&
+                    existingFile.lastModified === file.lastModified
+                );
+            }
+        );
+
+        if (!alreadySelected) {
+            selectedVendorFiles.push(file);
+        }
+    });
+
+    fileInput.value = "";
+
+    renderSelectedVendorFiles();
+}
+
+function renderSelectedVendorFiles() {
+    var container = byId("brduVendorSelectedFiles");
+
+    if (!container) {
+        return;
+    }
+
+    if (!selectedVendorFiles.length) {
+        container.innerHTML = "";
+        return;
+    }
+
+    var html = "";
+
+    selectedVendorFiles.forEach(function (file, index) {
+        html +=
+            '<div class="brdu-selected-file">' +
+
+                '<span class="brdu-selected-file-name">' +
+                    escapeHtml(file.name) +
+                '</span>' +
+
+                '<span class="brdu-selected-file-size">' +
+                    escapeHtml(
+                        (file.size / (1024 * 1024)).toFixed(2)
+                    ) +
+                    ' MB' +
+                '</span>' +
+
+                '<button type="button" ' +
+                    'class="brdu-remove-vendor-selected-file" ' +
+                    'data-file-index="' + index + '">' +
+                    'Remove' +
+                '</button>' +
+
+            '</div>';
+    });
+
+    container.innerHTML = html;
+}
+
+function removeSelectedVendorFile(index) {
+    if (
+        isNaN(index) ||
+        index < 0 ||
+        index >= selectedVendorFiles.length
+    ) {
+        return;
+    }
+
+    selectedVendorFiles.splice(index, 1);
+
+    renderSelectedVendorFiles();
+}
+
+
     /* ========================================================
        15A. EXISTING SHARED DOCUMENTS IN UPDATE FORM
        ======================================================== */
@@ -2346,112 +3016,203 @@
         return container;
     }
 
-    function renderExistingUpdateDocuments(documents, brdId) {
-        var container = getExistingDocumentsContainer();
 
-        if (!container) {
-            return;
-        }
 
-        var html = "";
 
-        html += '<div class="brdu-existing-documents-heading">';
-        html += "<strong>Existing BRD Documents</strong>";
-        html += "</div>";
 
-        if (!documents || !documents.length) {
-            html +=
-                '<div class="brdu-view-empty">' +
-                "No existing documents available." +
-                "</div>";
+function renderExistingUpdateDocuments(documents, brdId) {
 
-            container.innerHTML = html;
-            return;
-        }
+    var container = getExistingDocumentsContainer();
 
-        html += '<div class="brdu-existing-documents-list">';
+    if (!container) {
+        return;
+    }
 
-        documents.forEach(function (doc) {
-            var documentId = getDocumentId(doc);
+    var emriDocuments = (documents || []).filter(function (doc) {
 
-            html += '<div class="brdu-existing-document-item">';
-            html += '<div class="brdu-existing-document-info">';
+        return isDocumentActive(doc) &&
+            getDocumentSource(doc) !== "VENDOR";
+    });
 
-            html +=
-                '<span class="brdu-existing-document-name">' +
-                escapeHtml(getDocumentName(doc)) +
-                "</span>";
+    var html = '<div class="brdu-existing-documents-heading">' +
+        '<strong>Existing EMRI Documents</strong></div>';
 
-            html +=
-                '<small>Uploaded by: ' +
-                escapeHtml(getValue(
-                    doc,
-                    ["uploaded_by_name", "uploaded_by"],
-                    "-"
-                )) +
-                " | " +
-                escapeHtml(formatDateTime(getValue(doc, ["uploaded_at"], ""))) +
-                "</small>";
+    if (!emriDocuments.length) {
 
-            html += "</div>";
-            html += '<div class="brdu-existing-document-actions">';
-
-            if (documentId) {
-                html +=
-                    '<button type="button" class="brdu-view-document-action" ' +
-                    'data-action="open-document" data-brd-id="' +
-                    escapeHtml(brdId) +
-                    '" data-document-id="' + escapeHtml(documentId) + '">' +
-                    "View</button>";
-
-                if (hasPermission("canDelete")) {
-                    html +=
-                        ' <button type="button" class="brdu-view-document-action" ' +
-                        'data-action="remove-document" data-brd-id="' +
-                        escapeHtml(brdId) +
-                        '" data-document-id="' + escapeHtml(documentId) + '">' +
-                        "Remove</button>";
-                }
-            }
-
-            html += "</div></div>";
-        });
-
-        html += "</div>";
+        html += '<div class="brdu-view-empty">' +
+            'No active EMRI documents available.</div>';
 
         container.innerHTML = html;
+        return;
     }
 
-    function loadExistingUpdateDocuments(brdId) {
-        var container = getExistingDocumentsContainer();
+    html += '<div class="brdu-existing-documents-list">';
 
-        if (container) {
-            container.textContent = "Loading existing documents...";
+    emriDocuments.forEach(function (doc) {
+
+        var documentId = getDocumentId(doc);
+
+        html += '<div class="brdu-existing-document-item">';
+        html += '<div class="brdu-existing-document-info">';
+
+        html += '<span class="brdu-existing-document-name">' +
+            escapeHtml(getDocumentName(doc)) +
+            '</span>';
+
+        html += '<small>Uploaded by: ' +
+            escapeHtml(getValue(doc, ["uploaded_by_name", "uploaded_by"], "-")) +
+            ' | ' +
+            escapeHtml(formatDateTime(getValue(doc, ["uploaded_at"], ""))) +
+            ' | Active</small>';
+
+        html += '</div>';
+        html += '<div class="brdu-existing-document-actions">';
+
+        if (documentId) {
+
+            html += '<button type="button" class="brdu-view-document-action" ' +
+                'data-action="open-document" data-source="EMRI" ' +
+                'data-brd-id="' + escapeHtml(brdId) +
+                '" data-document-id="' + escapeHtml(documentId) +
+                '">View</button>';
+
+            if (hasPermission("canDelete")) {
+
+                html += ' <button type="button" class="brdu-view-document-action brdu-remove-document-action" ' +
+                    'data-action="remove-document" data-source="EMRI" ' +
+                    'data-brd-id="' + escapeHtml(brdId) +
+                    '" data-document-id="' + escapeHtml(documentId) +
+                    '">Remove</button>';
+            }
         }
 
-        return loadSharedBrdDocuments(brdId).then(function (documents) {
-            if (
-                String(state.currentUpdateBrdId) !== String(brdId) &&
-                byId("brduUpdateModal") &&
-                !byId("brduUpdateModal").hidden
-            ) {
-                return documents;
-            }
+        html += '</div></div>';
+    });
 
-            state.currentDocuments = documents;
-            renderExistingUpdateDocuments(documents, brdId);
+    html += '</div>';
 
-            return documents;
+    container.innerHTML = html;
+}
 
-        }).catch(function (error) {
-            if (container) {
-                container.textContent =
-                    "Unable to load existing documents: " + error.message;
-            }
 
-            throw error;
-        });
+
+function renderExistingVendorDocuments(documents, brdId) {
+
+    var container = byId("brduVendorExistingDocuments");
+
+    if (!container) {
+        return;
     }
+
+    var vendorDocuments = (documents || []).filter(function (doc) {
+
+        return isDocumentActive(doc) &&
+            getDocumentSource(doc) === "VENDOR";
+    });
+
+    var html = '<div class="brdu-existing-documents-heading">' +
+        '<strong>Existing Vendor Documents</strong></div>';
+
+    if (!vendorDocuments.length) {
+
+        html += '<div class="brdu-view-empty">' +
+            'No active Vendor documents available.</div>';
+
+        container.innerHTML = html;
+        return;
+    }
+
+    html += '<div class="brdu-existing-documents-list">';
+
+    vendorDocuments.forEach(function (doc) {
+
+        var documentId = getDocumentId(doc);
+
+        html += '<div class="brdu-existing-document-item">';
+        html += '<div class="brdu-existing-document-info">';
+
+        html += '<span class="brdu-existing-document-name">' +
+            escapeHtml(getDocumentName(doc)) +
+            '</span>';
+
+        html += '<small>Uploaded by: ' +
+            escapeHtml(getValue(doc, ["uploaded_by_name", "uploaded_by"], "-")) +
+            ' | ' +
+            escapeHtml(formatDateTime(getValue(doc, ["uploaded_at"], ""))) +
+            ' | Active</small>';
+
+        html += '</div>';
+        html += '<div class="brdu-existing-document-actions">';
+
+        if (documentId) {
+
+            html += '<button type="button" class="brdu-view-document-action" ' +
+                'data-action="open-document" data-source="VENDOR" ' +
+                'data-brd-id="' + escapeHtml(brdId) +
+                '" data-document-id="' + escapeHtml(documentId) +
+                '">View</button>';
+
+            if (hasPermission("canDelete")) {
+
+                html += ' <button type="button" class="brdu-view-document-action brdu-remove-document-action" ' +
+                    'data-action="remove-document" data-source="VENDOR" ' +
+                    'data-brd-id="' + escapeHtml(brdId) +
+                    '" data-document-id="' + escapeHtml(documentId) +
+                    '">Remove</button>';
+            }
+        }
+
+        html += '</div></div>';
+    });
+
+    html += '</div>';
+
+    container.innerHTML = html;
+}
+
+
+
+function loadExistingUpdateDocuments(brdId, vendorDocuments) {
+
+    return apiRequest(
+        "/api/brd-updates/documents/" +
+        encodeURIComponent(brdId)
+    )
+    .then(function (response) {
+
+        var data = response.data || response;
+
+        var documents = data.documents || [];
+
+        vendorDocuments = data.vendor_documents || [];
+
+        renderExistingUpdateDocuments(
+            documents,
+            brdId
+        );
+
+        renderExistingVendorDocuments(
+            vendorDocuments,
+            brdId
+        );
+
+    })
+    .catch(function (error) {
+
+        console.error(
+            "Unable to load active documents:",
+            error
+        );
+
+        renderExistingUpdateDocuments([], brdId);
+
+        renderExistingVendorDocuments(
+            vendorDocuments || [],
+            brdId
+        );
+
+    });
+}
 
     function clearUpdateForm() {
         setFieldValue("developmentTargetDate", "");
@@ -2460,7 +3221,9 @@
         setFieldValue("brduRemarks", "");
 
         clearSelectedFiles();
+        clearSelectedVendorFiles();
         clearMessage();
+
     }
 
     /* ========================================================
@@ -2517,6 +3280,8 @@
 
         clearSelectedFiles();
 
+        clearSelectedVendorFiles();
+
         var existingDocuments = getExistingDocumentsContainer();
 
         if (existingDocuments) {
@@ -2554,11 +3319,37 @@
 
             setUpdateFormReadOnlyDetails(state.currentBrd);
 
+            // Populate previously saved Vendor details
+               // Populate previously saved Vendor details
+                    var vendor = data.vendor || data.vendor_details || {};
+
+                    var vendorIdElement = byId("brduVendorId");
+
+                    setFieldValue(
+                        "brduVendorId",
+                        vendor.vendor_id || ""
+                    );
+
+                    setFieldValue(
+                        "brduVendorRemarks",
+                        vendor.vendor_remarks || ""
+                    );
+
+                    // Disable vendor selection if vendor_id already exists.
+                    // Allow selection when vendor_id is NULL or empty.
+                    if (vendorIdElement) {
+                        vendorIdElement.disabled =
+                            vendor.vendor_id !== null &&
+                            vendor.vendor_id !== undefined &&
+                            String(vendor.vendor_id).trim() !== "";
+                    }
+
+
             loadUpdateStatusOptions(data);
 
             setUpdateTargetDates(state.currentBrd);
 
-            return loadExistingUpdateDocuments(brdId).then(function () {
+            return loadExistingUpdateDocuments(brdId,data.vendor_documents || []).then(function () {
                 if (
                     requestId === state.updateRequestId &&
                     String(state.currentUpdateBrdId) === String(brdId) &&
@@ -2632,121 +3423,279 @@
     /* ========================================================
        18. SAVE BRD UPDATE
        ======================================================== */
+        
+function saveBrdUpdate(event) {
+    event.preventDefault();
 
-    function saveBrdUpdate(event) {
-        event.preventDefault();
+    if (
+        !hasPermission("canAdd") &&
+        !hasPermission("canEdit")
+    ) {
+        showMessage(
+            "You do not have permission to submit BRD updates.",
+            "error"
+        );
+        return;
+    }
+
+    var validationMessage = validateUpdateForm();
+
+    if (validationMessage) {
+        showMessage(validationMessage, "error");
+        return;
+    }
+
+    var formData = new FormData();
+    var brdId = byId("updateBrdId").value;
+
+    formData.append("brd_id", brdId);
+
+    formData.append(
+        "assignment_id",
+        byId("updateAssignmentId").value
+    );
+
+    formData.append(
+        "development_target_date",
+        byId("developmentTargetDate").value
+    );
+
+    formData.append(
+        "uat_target_date",
+        byId("uatTargetDate").value
+    );
+
+    var statusId = byId("updateNewStatus")
+        ? byId("updateNewStatus").value
+        : "";
+
+    if (statusId) {
+        formData.append("status_id", statusId);
+    }
+
+    formData.append(
+        "remarks",
+        byId("brduRemarks")
+            ? byId("brduRemarks").value.trim()
+            : ""
+    );
+
+    /*
+     * EMRI attachments
+     */
+    selectedUpdateFiles.forEach(function (file) {
+        formData.append("files", file);
+    });
+
+    /*
+     * Vendor details
+     */
+    var submittedVendorId = byId("brduVendorId")
+        ? byId("brduVendorId").value.trim()
+        : "";
+
+    formData.append("vendor_id", submittedVendorId);
+
+    formData.append(
+        "vendor_remarks",
+        byId("brduVendorRemarks")
+            ? byId("brduVendorRemarks").value.trim()
+            : ""
+    );
+
+    /*
+     * Vendor attachments
+     */
+    if (typeof selectedVendorFiles !== "undefined") {
+        selectedVendorFiles.forEach(function (file) {
+            formData.append("vendor_files", file);
+        });
+    }
+
+    /*
+     * Vendor file debug
+     */
+    console.log("========== VENDOR FILE DEBUG ==========");
+    console.log("Vendor ID:", submittedVendorId);
+
+    console.log(
+        "Vendor Remarks:",
+        byId("brduVendorRemarks")
+            ? byId("brduVendorRemarks").value
+            : ""
+    );
+
+    console.log(
+        "Selected Vendor Files:",
+        typeof selectedVendorFiles !== "undefined"
+            ? selectedVendorFiles.length
+            : 0
+    );
+
+    if (typeof selectedVendorFiles !== "undefined") {
+        selectedVendorFiles.forEach(function (file, index) {
+            console.log(
+                "Vendor File " + (index + 1),
+                file.name,
+                file.size,
+                file.type
+            );
+        });
+    }
+
+    console.log("=======================================");
+
+    var saveButton = byId("saveBrduUpdate");
+
+    if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = "Submitting...";
+    }
+
+    clearMessage();
+
+    /*
+     * First save attempt.
+     * If Vendor ID differs, backend requests confirmation.
+     */
+    apiRequest(API.SAVE, {
+        method: "POST",
+        body: formData
+    })
+
+    /*
+     * Handle Vendor ID confirmation.
+     */
+    .catch(function (error) {
 
         if (
-            !hasPermission("canAdd") &&
-            !hasPermission("canEdit")
+            error &&
+            error.message === "VENDOR_ID_CONFIRMATION_REQUIRED"
         ) {
-            showMessage(
-                "You do not have permission to submit BRD updates.",
-                "error"
+            var existingVendorId =
+                typeof state !== "undefined" &&
+                state.existingVendorId
+                    ? String(state.existingVendorId).trim()
+                    : "";
+
+            var confirmationMessage =
+                "A different Vendor ID has been entered for this BRD.\n\n" +
+                "Existing Vendor ID: " +
+                (existingVendorId || "Already registered") +
+                "\n" +
+                "New Vendor ID: " +
+                submittedVendorId +
+                "\n\n" +
+                "Do you want to change the Vendor ID and continue saving?";
+
+            var confirmed = window.confirm(
+                confirmationMessage
             );
-            return;
+
+            if (!confirmed) {
+                var cancelError = new Error(
+                    "Vendor ID change cancelled."
+                );
+
+                cancelError.cancelled = true;
+
+                throw cancelError;
+            }
+
+            /*
+             * User confirmed.
+             * Retry with confirmation flag.
+             */
+            formData.append(
+                "confirm_vendor_change",
+                "true"
+            );
+
+            console.log(
+                "Vendor ID change confirmed. Retrying save."
+            );
+
+            return apiRequest(API.SAVE, {
+                method: "POST",
+                body: formData
+            });
         }
 
-        var validationMessage = validateUpdateForm();
+        throw error;
+    })
 
-        if (validationMessage) {
-            showMessage(validationMessage, "error");
-            return;
-        }
+    /*
+     * Successful save
+     */
+    .then(function (data) {
 
-        var formData = new FormData();
-        var brdId = byId("updateBrdId").value;
-
-        formData.append("brd_id", brdId);
-
-        formData.append(
-            "assignment_id",
-            byId("updateAssignmentId").value
-        );
-
-        formData.append(
-            "development_target_date",
-            byId("developmentTargetDate").value
-        );
-
-        formData.append(
-            "uat_target_date",
-            byId("uatTargetDate").value
-        );
-
-        var statusId = byId("updateNewStatus")
-            ? byId("updateNewStatus").value
-            : "";
-
-        if (statusId) {
-            formData.append("status_id", statusId);
-        }
-
-        formData.append(
-            "remarks",
-            byId("brduRemarks")
-                ? byId("brduRemarks").value.trim()
-                : ""
+        showMessage(
+            data.message ||
+            "BRD update submitted successfully.",
+            "success"
         );
 
         /*
-         * IMPORTANT:
-         * Append all files from selectedUpdateFiles.
-         * Do not read fileInput.files here because the input
-         * is cleared after each Browse selection.
+         * Clear pending EMRI files.
          */
-        selectedUpdateFiles.forEach(function (file) {
-            formData.append("files", file);
-        });
+        clearSelectedFiles();
 
-        var saveButton = byId("saveBrduUpdate");
-
-        if (saveButton) {
-            saveButton.disabled = true;
-            saveButton.textContent = "Submitting...";
+        /*
+         * Clear pending Vendor files.
+         */
+        if (typeof clearSelectedVendorFiles === "function") {
+            clearSelectedVendorFiles();
         }
 
-        clearMessage();
+        loadBrdList();
 
-        apiRequest(API.SAVE, {
-            method: "POST",
-            body: formData
-        }).then(function (data) {
-            showMessage(
-                data.message || "BRD update submitted successfully.",
-                "success"
-            );
-
-            /*
-             * Clear pending files only after successful save.
-             * If saving fails, the selected files remain available.
-             */
-            clearSelectedFiles();
-
-            loadBrdList();
-
-            return loadExistingUpdateDocuments(brdId).catch(function (error) {
+        return loadExistingUpdateDocuments(brdId).catch(
+            function (error) {
                 console.error(
                     "Document refresh after update failed:",
                     error
                 );
-            });
-
-        }).then(function () {
-            window.setTimeout(function () {
-                closeModal("brduUpdateModal");
-            }, 1200);
-
-        }).catch(function (error) {
-            showMessage(error.message, "error");
-
-        }).then(function () {
-            if (saveButton) {
-                saveButton.disabled = false;
-                saveButton.textContent = "Submit";
             }
-        });
-    }
+        );
+    })
+
+    .then(function () {
+
+        window.setTimeout(function () {
+            closeModal("brduUpdateModal");
+        }, 1200);
+
+    })
+
+    .catch(function (error) {
+
+        if (error && error.cancelled) {
+            showMessage(
+                "Vendor ID change cancelled. No update was saved.",
+                "info"
+            );
+            return;
+        }
+
+        showMessage(
+            error.message || "Unable to save BRD update.",
+            "error"
+        );
+
+    })
+
+    .then(function () {
+
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.textContent = "Submit";
+        }
+    });
+}
+
+
+       
+
 
     /* ========================================================
        19. DOCUMENT ACTION EVENT HANDLER
@@ -2778,14 +3727,21 @@
         console.log("Document action:", action);
         console.log("BRD ID:", brdId);
         console.log("Document ID:", documentId);
-
         if (action === "open-document") {
-            openDocument(brdId, documentId);
+            var source = button.getAttribute("data-source") || "EMRI";
+
+            openDocument(brdId, documentId, source);
             return;
         }
+       if (action === "remove-document") {
 
-        if (action === "remove-document") {
-            removeSharedDocument(brdId, documentId);
+            var source = button.getAttribute("data-source") || "EMRI";
+
+            removeSharedDocument(
+                brdId,
+                documentId,
+                source
+            );
         }
     }
 
@@ -2835,6 +3791,26 @@
                         return;
                     }
 
+
+                    /* Vendor ID hyperlink click */
+
+                        var vendorLink = target.closest(
+                            'a[data-action="vendor-view"]'
+                        );
+
+                        if (vendorLink) {
+
+                            event.preventDefault();
+                            event.stopPropagation();
+
+                            openVendorHistory(
+                                vendorLink.getAttribute("data-brd-id"),
+                                vendorLink.getAttribute("data-vendor-id")
+                            );
+
+                            return;
+                        }
+
                     var button = target.closest(
                         "button[data-action]"
                     );
@@ -2869,6 +3845,59 @@
             handleDocumentAction,
             true
         );
+
+
+                /* VENDOR HISTORY DOCUMENT VIEW */
+
+        document.addEventListener("click", function (event) {
+
+            var target = event.target;
+
+            if (!target || !target.closest) {
+                return;
+            }
+
+            var link = target.closest(
+                'a[data-action="vendor-document-view"]'
+            );
+
+            if (!link) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            openVendorHistoryDocument(
+                link.getAttribute("data-brd-id"),
+                link.getAttribute("data-document-id"),
+                link.getAttribute("data-vendor-id")
+            );
+
+        }, true);
+
+
+        /* VENDOR HISTORY MODAL CLOSE */
+
+            bindClick("closeBrduVendorHistoryModal", function () {
+
+                state.vendorHistoryRequestId++;
+
+                state.currentVendorBrdId = null;
+                state.currentVendorId = null;
+
+                closeModal("brduVendorHistoryModal");
+            });
+
+            bindClick("closeBrduVendorHistoryFooter", function () {
+
+                state.vendorHistoryRequestId++;
+
+                state.currentVendorBrdId = null;
+                state.currentVendorId = null;
+
+                closeModal("brduVendorHistoryModal");
+            });
 
         /* UPDATE HISTORY DETAIL BUTTON */
 
@@ -2905,6 +3934,14 @@
         );
 
         /*
+        * VENDOR FILE SELECTION
+        */
+        bindChange(
+            "brduVendorFiles",
+            handleVendorFileSelection
+        );
+
+        /*
          * Remove button for pending files only.
          * Existing uploaded documents use the separate
          * remove-document action handler.
@@ -2935,6 +3972,37 @@
                     );
 
                     removeSelectedFile(index);
+                }
+            );
+        }
+
+        /* Vendor file removal */
+        if (byId("brduVendorSelectedFiles")) {
+            byId("brduVendorSelectedFiles").addEventListener(
+                "click",
+                function (event) {
+                    var target = event.target;
+
+                    if (!target || !target.closest) {
+                        return;
+                    }
+
+                    var button = target.closest(
+                        ".brdu-remove-vendor-selected-file"
+                    );
+
+                    if (!button) {
+                        return;
+                    }
+
+                    event.preventDefault();
+
+                    var index = parseInt(
+                        button.getAttribute("data-file-index"),
+                        10
+                    );
+
+                    removeSelectedVendorFile(index);
                 }
             );
         }
@@ -2995,19 +4063,28 @@
         /* ESCAPE KEY */
 
         document.addEventListener("keydown", function (event) {
+
             if (event.key === "Escape") {
+
                 state.viewRequestId++;
                 state.documentsRequestId++;
                 state.updateRequestId++;
                 state.historyRequestId++;
 
+                /* Vendor History */
+                state.vendorHistoryRequestId++;
+
                 state.currentViewBrdId = null;
                 state.currentPopupBrdId = null;
                 state.currentUpdateBrdId = null;
 
+                state.currentVendorBrdId = null;
+                state.currentVendorId = null;
+
                 closeModal("brduViewModal");
                 closeModal("brduDocumentsModal");
                 closeModal("brduUpdateModal");
+                closeModal("brduVendorHistoryModal");
             }
         });
     }

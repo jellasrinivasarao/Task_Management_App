@@ -618,23 +618,21 @@ def get_brd_update_form_data(brd_id):
         )
 
 
+
 # ============================================================
 # 7. SAVE BRD UPDATE
 # URL: POST /api/brd-updates/save
 # Permission: BRD_UPDATES / can_add
 # Content-Type: multipart/form-data
 #
-# Fields:
-# brd_id
-# assignment_id
-# development_target_date
-# uat_target_date
-# status_id (optional)
-# remarks (optional)
+# EMRI:
+# remarks
 # files (multiple)
 #
-# ALL FILE TYPES ARE ACCEPTED BY THIS ROUTE.
-# File size and file validation are handled by the service.
+# VENDOR:
+# vendor_id
+# vendor_remarks
+# vendor_files (multiple)
 # ============================================================
 
 @brd_updates_bp.route(
@@ -646,11 +644,11 @@ def save_brd_update():
 
     try:
 
-        data = request.form.to_dict()
+        # ----------------------------------------------------
+        # 1. READ FORM DATA
+        # ----------------------------------------------------
 
-        # Multiple uploaded files.
-        # No extension filtering is performed in this route.
-        files = request.files.getlist("files")
+        data = request.form.to_dict()
 
         user_id = _current_user_id()
 
@@ -660,6 +658,97 @@ def save_brd_update():
                 "User session expired. Please log in again.",
                 401
             )
+
+        # ----------------------------------------------------
+        # 2. READ EMRI FILES
+        # ----------------------------------------------------
+
+        files = request.files.getlist("files")
+
+        # ----------------------------------------------------
+        # 3. READ VENDOR FILES
+        # ----------------------------------------------------
+
+        vendor_files = request.files.getlist("vendor_files")
+
+        vendor_id = (
+            data.get("vendor_id") or ""
+        ).strip()
+
+        vendor_remarks = (
+            data.get("vendor_remarks") or ""
+        ).strip()
+
+        # ----------------------------------------------------
+        # 4. DEBUG LOGGING - FLASK REQUEST
+        # ----------------------------------------------------
+
+        logger.info("========== BRD UPDATE REQUEST ==========")
+
+        logger.info(
+            "Request Content Type: %s",
+            request.content_type
+        )
+
+        logger.info(
+            "Request Method: %s",
+            request.method
+        )
+
+        logger.info(
+            "Form Fields: %s",
+            list(request.form.keys())
+        )
+
+        logger.info(
+            "Uploaded File Keys: %s",
+            list(request.files.keys())
+        )
+
+        logger.info(
+            "BRD ID: %s",
+            data.get("brd_id")
+        )
+
+        logger.info(
+            "Assignment ID: %s",
+            data.get("assignment_id")
+        )
+
+        logger.info(
+            "Vendor ID: %s",
+            vendor_id
+        )
+
+        logger.info(
+            "Vendor Remarks: %s",
+            vendor_remarks
+        )
+
+        logger.info(
+            "EMRI File Count: %s",
+            len(files)
+        )
+
+        logger.info(
+            "Vendor File Count: %s",
+            len(vendor_files)
+        )
+
+        for index, uploaded_file in enumerate(vendor_files):
+
+            logger.info(
+                "Vendor File %s: Filename=%s, ContentType=%s",
+                index + 1,
+                uploaded_file.filename,
+                uploaded_file.content_type
+            )
+
+        logger.info("========================================")
+
+        # ----------------------------------------------------
+        # 5. READ BRD INFORMATION
+        # ----------------------------------------------------
 
         brd_id = data.get("brd_id")
         assignment_id = data.get("assignment_id")
@@ -673,7 +762,7 @@ def save_brd_update():
         )
 
         # ----------------------------------------------------
-        # REQUIRED FIELD VALIDATION
+        # 6. REQUIRED FIELD VALIDATION
         # ----------------------------------------------------
 
         if not brd_id or not assignment_id:
@@ -688,6 +777,7 @@ def save_brd_update():
             assignment_id = int(assignment_id)
 
             if brd_id <= 0 or assignment_id <= 0:
+
                 raise ValueError()
 
         except (TypeError, ValueError):
@@ -697,7 +787,7 @@ def save_brd_update():
             )
 
         # ----------------------------------------------------
-        # DATE VALIDATION
+        # 7. DATE VALIDATION
         # ----------------------------------------------------
 
         development_date = _validate_date(
@@ -727,7 +817,7 @@ def save_brd_update():
             )
 
         # ----------------------------------------------------
-        # OPTIONAL BRD STATUS
+        # 8. OPTIONAL BRD STATUS
         # ----------------------------------------------------
 
         status_id = data.get("status_id") or None
@@ -739,6 +829,7 @@ def save_brd_update():
                 status_id = int(status_id)
 
                 if status_id <= 0:
+
                     raise ValueError()
 
             except (TypeError, ValueError):
@@ -748,29 +839,107 @@ def save_brd_update():
                 )
 
         # ----------------------------------------------------
-        # BUILD SERVICE PAYLOAD
+        # 9. BUILD SERVICE PAYLOAD
         # ----------------------------------------------------
 
         payload = {
+
+            # BRD information
             "brd_id": brd_id,
+
             "assignment_id": assignment_id,
+
             "development_target_date": development_date,
+
             "uat_target_date": uat_date,
+
             "status_id": status_id,
+
+            # EMRI information
             "remarks": (
                 data.get("remarks") or ""
             ).strip(),
-            "files": files
+
+            "files": files,
+
+            # VENDOR information
+            "vendor_id": vendor_id,
+
+            "vendor_remarks": vendor_remarks,
+
+            "vendor_files": vendor_files,
+
+            # Vendor ID change confirmation
+                "confirm_vendor_change": (
+                    data.get("confirm_vendor_change", "false")
+                )
         }
 
         # ----------------------------------------------------
-        # SAVE
+        # 10. DEBUG LOGGING - SERVICE PAYLOAD
+        # ----------------------------------------------------
+
+        logger.info("========== BRD SERVICE PAYLOAD ==========")
+
+        logger.info(
+            "BRD ID: %s",
+            payload.get("brd_id")
+        )
+
+        logger.info(
+            "Assignment ID: %s",
+            payload.get("assignment_id")
+        )
+
+        logger.info(
+            "Vendor ID: %s",
+            payload.get("vendor_id")
+        )
+
+        logger.info(
+            "Vendor ID Change Confirmed: %s",
+            payload.get("confirm_vendor_change")
+        )
+
+        logger.info(
+            "Vendor Remarks: %s",
+            payload.get("vendor_remarks")
+        )
+
+        logger.info(
+            "EMRI Files: %s",
+            len(payload.get("files") or [])
+        )
+
+        logger.info(
+            "Vendor Files: %s",
+            len(payload.get("vendor_files") or [])
+        )
+
+        logger.info("==========================================")
+
+        # ----------------------------------------------------
+        # 11. SAVE BRD UPDATE
         # ----------------------------------------------------
 
         result = brd_updates_service.save_brd_update(
             payload=payload,
             user_id=user_id
         )
+
+        logger.info(
+            "BRD UPDATE SAVE SUCCESS. "
+            "BRD ID: %s, Update ID: %s, "
+            "Vendor Update ID: %s, Vendor Documents: %s",
+            brd_id,
+            result.get("update_id"),
+            result.get("vendor_update_id"),
+            result.get("vendor_attachment_count")
+        )
+
+        # ----------------------------------------------------
+        # 12. SUCCESS RESPONSE
+        # ----------------------------------------------------
 
         return _success(
             result,
@@ -779,6 +948,11 @@ def save_brd_update():
         )
 
     except ValueError as exc:
+
+        logger.warning(
+            "BRD update validation failed: %s",
+            str(exc)
+        )
 
         return _error(
             str(exc),
@@ -792,7 +966,7 @@ def save_brd_update():
         )
 
         return _error(
-            "Unable to save BRD update.",
+            "Unable to save BRD update. Please check application logs.",
             500
         )
 
@@ -803,6 +977,12 @@ def save_brd_update():
 # Permission: BRD_UPDATES / can_view
 #
 # Returns all active BRD documents from both modules.
+# ============================================================
+
+
+# ============================================================
+# SHARED BRD DOCUMENT LIST
+# URL: GET /api/brd-updates/documents/<brd_id>
 # ============================================================
 
 @brd_updates_bp.route(
@@ -817,13 +997,71 @@ def get_brd_update_documents(brd_id):
         user_id = _current_user_id()
 
         if not user_id:
-
             return _error(
                 "User session expired. Please log in again.",
                 401
             )
 
+        # EMRI documents
         documents = brd_service.get_brd_documents(
+            brd_id,
+            user_id
+        ) or []
+
+        # Vendor documents
+        vendor_documents = (
+            brd_updates_service.get_brd_update_vendor_documents(
+                brd_id
+            ) or []
+        )
+
+        return _success({
+            "brd_id": brd_id,
+            "documents": documents,
+            "vendor_documents": vendor_documents
+        })
+
+    except ValueError as exc:
+
+        return _error(str(exc), 404)
+
+    except Exception:
+
+        logger.exception(
+            "Error retrieving BRD Update documents. BRD ID: %s",
+            brd_id
+        )
+
+        return _error(
+            "Unable to retrieve BRD documents.",
+            500
+        )
+
+
+
+# ============================================================
+# ACTIVE BRD DOCUMENTS - EDIT POPUP
+# URL: GET /api/brd-updates/active-documents/<brd_id>
+# ============================================================
+
+@brd_updates_bp.route(
+    "/api/brd-updates/active-documents/<int:brd_id>",
+    methods=["GET"]
+)
+@require_page_permission("BRD_UPDATES", "can_view")
+def get_active_brd_update_documents(brd_id):
+
+    try:
+
+        user_id = _current_user_id()
+
+        if not user_id:
+            return _error(
+                "User session expired. Please log in again.",
+                401
+            )
+
+        documents = brd_service.get_active_brd_documents(
             brd_id,
             user_id
         )
@@ -835,24 +1073,19 @@ def get_brd_update_documents(brd_id):
 
     except ValueError as exc:
 
-        return _error(
-            str(exc),
-            404
-        )
+        return _error(str(exc), 404)
 
     except Exception:
 
         logger.exception(
-            "Error retrieving shared BRD documents. BRD ID: %s",
+            "Error retrieving active BRD documents. BRD ID: %s",
             brd_id
         )
 
         return _error(
-            "Unable to retrieve BRD documents.",
+            "Unable to retrieve active BRD documents.",
             500
         )
-
-
 # ============================================================
 # 9. VIEW / DOWNLOAD SHARED BRD DOCUMENT
 #
@@ -1089,5 +1322,273 @@ def remove_brd_update_document(document_id):
 
         return _error(
             "Unable to remove BRD document.",
+            500
+        )
+
+
+# ============================================================
+# REMOVE VENDOR BRD DOCUMENT
+#
+# URL:
+# POST /api/brd-updates/vendor-documents/<document_id>/remove
+#
+# Permission:
+# BRD_UPDATES / can_delete
+#
+# Table:
+# brd_vendor_documents
+#
+# Physical file is retained.
+# ============================================================
+
+@brd_updates_bp.route(
+    "/api/brd-updates/vendor-documents/<int:document_id>/remove",
+    methods=["POST"]
+)
+@require_page_permission("BRD_UPDATES", "can_delete")
+def remove_brd_update_vendor_document(document_id):
+
+    try:
+
+        user_id = _current_user_id()
+
+        if not user_id:
+            return _error(
+                "User session expired. Please log in again.",
+                401
+            )
+
+        result = (
+            brd_updates_service.deactivate_brd_update_vendor_document(
+                document_id,
+                user_id
+            )
+        )
+
+        return _success(
+            result,
+            message="Vendor document removed successfully."
+        )
+
+    except ValueError as exc:
+
+        return _error(
+            str(exc),
+            400
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Error removing Vendor document. "
+            "Document ID: %s",
+            document_id
+        )
+
+        return _error(
+            "Unable to remove Vendor document.",
+            500
+        )
+
+
+# ============================================================
+# VENDOR HISTORY
+# URL: GET /api/brd-updates/vendor-history/<brd_id>
+# Permission: BRD_UPDATES / can_view
+#
+# Query parameter:
+# vendor_id
+#
+# Returns:
+# history
+# documents
+# ============================================================
+
+@brd_updates_bp.route(
+    "/api/brd-updates/vendor-history/<int:brd_id>",
+    methods=["GET"]
+)
+@require_page_permission("BRD_UPDATES", "can_view")
+def get_brd_vendor_history(brd_id):
+
+    try:
+
+        user_id = _current_user_id()
+
+        if not user_id:
+            return _error(
+                "User session expired. Please log in again.",
+                401
+            )
+
+        vendor_id = (
+            request.args.get("vendor_id") or ""
+        ).strip()
+
+        if not vendor_id:
+            return _error(
+                "Vendor ID is required."
+            )
+
+        result = brd_updates_service.get_brd_vendor_history(
+            brd_id=brd_id,
+            vendor_id=vendor_id,
+            user_id=user_id
+        )
+
+        return _success(result)
+
+    except ValueError as exc:
+
+        return _error(
+            str(exc),
+            404
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Error loading vendor history. BRD ID: %s",
+            brd_id
+        )
+
+        return _error(
+            "Unable to load vendor history.",
+            500
+        )
+
+
+# ============================================================
+# VIEW / DOWNLOAD VENDOR DOCUMENT
+#
+# URL:
+# GET /api/brd-updates/vendor-documents/<brd_id>/<document_id>/view
+#
+# Permission:
+# BRD_UPDATES / can_view
+#
+# Only active documents belonging to the requested BRD
+# and vendor can be opened.
+# ============================================================
+
+@brd_updates_bp.route(
+    "/api/brd-updates/vendor-documents/<int:brd_id>/<int:document_id>/view",
+    methods=["GET"]
+)
+@require_page_permission("BRD_UPDATES", "can_view")
+def view_brd_update_vendor_document(brd_id, document_id):
+
+    try:
+
+        user_id = _current_user_id()
+
+        if not user_id:
+            return _error(
+                "User session expired. Please log in again.",
+                401
+            )
+
+        vendor_id = (
+            request.args.get("vendor_id") or ""
+        ).strip()
+
+        if not vendor_id:
+            return _error(
+                "Vendor ID is required."
+            )
+
+        # Retrieve only the requested active vendor document.
+        document = (
+            brd_updates_service.get_brd_update_vendor_attachment(
+                document_id=document_id,
+                brd_id=brd_id,
+                vendor_id=vendor_id,
+                user_id=user_id
+            )
+        )
+
+        if not document:
+            return _error(
+                "Vendor document not found.",
+                404
+            )
+
+        # Resolve the file path using the existing safe helper.
+        file_path = _resolve_document_path(
+            document.get("file_path")
+        )
+
+        if not os.path.isfile(file_path):
+
+            logger.warning(
+                "Vendor document file missing. Document ID: %s",
+                document_id
+            )
+
+            return _error(
+                "Vendor document file is missing from storage.",
+                404
+            )
+
+        # Determine MIME type.
+        mimetype = _get_document_mimetype(
+            document
+        )
+
+        extension = (
+            document.get("file_extension") or ""
+        ).lower().strip().lstrip(".")
+
+        inline_allowed = _is_safe_inline_document(
+            mimetype,
+            extension
+        )
+
+        display_name = (
+            document.get("document_name")
+            or document.get("file_name")
+            or "document"
+        )
+
+        response = send_file(
+            file_path,
+            mimetype=mimetype,
+            as_attachment=not inline_allowed,
+            download_name=display_name
+        )
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+
+        if inline_allowed:
+
+            response.headers["Content-Disposition"] = (
+                "inline; filename*=UTF-8''{}".format(
+                    __import__(
+                        "urllib.parse",
+                        fromlist=["quote"]
+                    ).quote(display_name)
+                )
+            )
+
+        return response
+
+    except ValueError as exc:
+
+        return _error(
+            str(exc),
+            404
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Error viewing vendor document. "
+            "BRD ID: %s, Document ID: %s",
+            brd_id,
+            document_id
+        )
+
+        return _error(
+            "Unable to open vendor document.",
             500
         )

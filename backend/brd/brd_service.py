@@ -530,6 +530,23 @@ def get_brd_documents(brd_id, user_id):
 
     return _get_rows(result_sets, 0)
 
+    # =========================================================
+# DOCUMENTS - ACTIVE LIST (EDIT POPUP)
+# Stored Procedure: sp_get_active_brd_documents
+# =========================================================
+
+def get_active_brd_documents(brd_id, user_id):
+
+    result_sets = _execute_read(
+        "sp_get_active_brd_documents",
+        (
+            int(brd_id),
+            int(user_id)
+        )
+    )
+
+    return _get_rows(result_sets, 0)
+
 
 # =========================================================
 # DOCUMENTS - ADD

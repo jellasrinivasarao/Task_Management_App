@@ -677,95 +677,7 @@ function showBrdPermissionDenied() {
 
 
 
-/* =====================================================
-   21. OPEN EDIT MODAL
-===================================================== */
 
-// async function openEditBrd(brdId) {
-
-//     try {
-
-//         // STEP 1: Ensure master dropdown data is loaded.
-//         await loadMasterData();
-
-//         // STEP 2: Get BRD details.
-//         const response = await apiRequest(
-//             API.DETAILS + encodeURIComponent(brdId)
-//         );
-
-//         const brd = getApiObject(response);
-
-//         if (!brd) {
-//             showBrdToast("BRD details not found.", "error");
-//             return;
-//         }
-
-//         // STEP 3: Populate text fields.
-//         byId("editBrdId").value = brd.brd_id || "";
-//         byId("brdTitle").value = brd.brd_title || "";
-
-//         byId("brdDescription").value =
-//             brd.brd_description || "";
-
-//         byId("brdRequirementDetails").value =
-//             brd.requirement_details || "";
-
-//         // STEP 4: Populate dropdown values.
-//         const dropdownValues = {
-//             brdState: brd.state_id,
-//             brdProject: brd.project_id,
-//             brdPriority: brd.priority_id
-//         };
-
-//         Object.keys(dropdownValues).forEach(function (id) {
-
-//             const element = byId(id);
-
-//             if (!element) {
-//                 return;
-//             }
-
-//             const selectedValue =
-//                 dropdownValues[id] == null
-//                     ? ""
-//                     : String(dropdownValues[id]);
-
-//             element.value = selectedValue;
-
-//             element.dispatchEvent(
-//                 new Event("change", { bubbles: true })
-//             );
-//         });
-
-//         // STEP 5: Load existing SPOC assignments.
-//         await loadExistingBrdSpocs(brdId);
-
-//         await loadExistingBrdDocuments(brdId);
-
-//         // STEP 6: Update modal headings and button.
-//         byId("brdModalTitle").textContent = "Edit BRD";
-
-//         byId("brdModalSubtitle").textContent =
-//             "Update BRD details and SPOC assignments.";
-
-//         byId("saveBrdButton").textContent = "Update BRD";
-
-//         // STEP 7: Display modal.
-//         const modal = byId("brdModal");
-
-//         modal.hidden = false;
-//         modal.classList.add("active");
-
-//     } catch (error) {
-
-//         console.error("Edit BRD error:", error);
-
-//         showBrdToast(
-//             error.message || "Unable to load BRD details.",
-//             "error"
-//         );
-//     }
-// }
 
 async function openEditBrd(brdId) {
 
@@ -906,7 +818,9 @@ async function loadExistingBrdDocuments(brdId) {
         "/api/brd/documents/" + encodeURIComponent(brdId)
     );
 
-    const documents = getApiData(response) || [];
+    const documents = (getApiData(response) || []).filter(function (doc) {
+    return Number(doc.is_active) === 1;
+        });
 
     if (!documents.length) {
         wrapper.hidden = true;
@@ -1341,7 +1255,22 @@ function renderBrdGrid() {
             html += `
                 <tr>
                     <td>${serialNumber}</td>
-                    <td>${escapeHtml(row.brd_code || "-")}</td>
+                    <td>
+                        ${hasBrdPermission("canView") ? `
+                            <a href="javascript:void(0);"
+                            class="brd-action-btn brd-view-btn brd-code-link"
+                            data-action="view"
+                            data-brd-id="${brdId}"
+                            title="View BRD Details">
+                                ${escapeHtml(row.brd_code || "-")}
+                            </a>
+                        ` : escapeHtml(row.brd_code || "-")}
+                    </td>
+
+
+
+
+
                     <td>${escapeHtml(row.brd_title || "-")}</td>
                     <td>${escapeHtml(row.state_name || "-")}</td>
                     <td>${escapeHtml(row.priority_name || "-")}</td>
@@ -1918,105 +1847,260 @@ function renderBrdGrid() {
        Use the secure backend view endpoint.
     ===================================================== */
 
-    function renderBrdDocuments(records) {
+    // function renderBrdDocuments(records) {
 
-        const container = byId("detailBrdDocuments");
+    //     const container = byId("detailBrdDocuments");
 
-        if (!container) {
-            return;
-        }
+    //     if (!container) {
+    //         return;
+    //     }
 
-        if (!Array.isArray(records) || records.length === 0) {
+    //     if (!Array.isArray(records) || records.length === 0) {
 
-            container.innerHTML =
-                '<div class="brd-details-empty-message">' +
-                'No documents available.' +
-                '</div>';
+    //         container.innerHTML =
+    //             '<div class="brd-details-empty-message">' +
+    //             'No documents available.' +
+    //             '</div>';
 
-            return;
-        }
+    //         return;
+    //     }
 
-        let html = "";
+    //     let html = "";
 
-        records.forEach(function (doc) {
+    //     records.forEach(function (doc) {
 
-            const documentName = getValue(
-                doc,
-                ["document_name", "file_name"],
-                "Document"
-            );
+    //         const documentName = getValue(
+    //             doc,
+    //             ["document_name", "file_name"],
+    //             "Document"
+    //         );
 
-            const uploadedDate = getValue(
-                doc,
-                ["uploaded_at", "created_at"],
-                "-"
-            );
+    //         const uploadedDate = getValue(
+    //             doc,
+    //             ["uploaded_at", "created_at"],
+    //             "-"
+    //         );
 
-            const documentId = getValue(
-                doc,
-                ["document_id"],
-                ""
-            );
+    //         const documentId = getValue(
+    //             doc,
+    //             ["document_id"],
+    //             ""
+    //         );
 
-            let documentUrl = "";
+    //         let documentUrl = "";
 
-            if (documentId && currentBrdId) {
+    //         if (documentId && currentBrdId) {
 
-                documentUrl =
-                    API.DOCUMENT_VIEW +
-                    encodeURIComponent(currentBrdId) +
-                    "/" +
-                    encodeURIComponent(documentId) +
-                    "/view";
-            }
+    //             documentUrl =
+    //                 API.DOCUMENT_VIEW +
+    //                 encodeURIComponent(currentBrdId) +
+    //                 "/" +
+    //                 encodeURIComponent(documentId) +
+    //                 "/view";
+    //         }
 
-            html += `
-                <div class="brd-document-item">
+    //         html += `
+    //             <div class="brd-document-item">
 
-                    <div class="brd-document-info">
+    //                 <div class="brd-document-info">
 
-                        <strong>${escapeHtml(documentName)}</strong>
+    //                     <strong>${escapeHtml(documentName)}</strong>
 
-                        <small>
-                            Type: ${escapeHtml(doc.document_type || "-")}
-                        </small>
+    //                     <small>
+    //                         Type: ${escapeHtml(doc.document_type || "-")}
+    //                     </small>
 
-                        <small>
-                            Version: ${escapeHtml(doc.version_number || "-")}
-                        </small>
+    //                     <small>
+    //                         Version: ${escapeHtml(doc.version_number || "-")}
+    //                     </small>
 
-                        <small>
-                            Uploaded: ${escapeHtml(formatBrdDate(uploadedDate))}
-                        </small>
+    //                     <small>
+    //                         Uploaded: ${escapeHtml(formatBrdDate(uploadedDate))}
+    //                     </small>
 
-                    </div>
+    //                 </div>
 
-                    <div class="brd-document-actions">
+    //                 <div class="brd-document-actions">
 
-                        ${
-                            documentUrl
-                                ? `
-                                    <a href="${documentUrl}"
-                                       target="_blank"
-                                       rel="noopener noreferrer">
-                                        View
-                                    </a>
-                                  `
-                                : `
-                                    <span class="brd-document-unavailable">
-                                        Document unavailable
-                                    </span>
-                                  `
-                        }
+    //                     ${
+    //                         documentUrl
+    //                             ? `
+    //                                 <a href="${documentUrl}"
+    //                                    target="_blank"
+    //                                    rel="noopener noreferrer">
+    //                                     View
+    //                                 </a>
+    //                               `
+    //                             : `
+    //                                 <span class="brd-document-unavailable">
+    //                                     Document unavailable
+    //                                 </span>
+    //                               `
+    //                     }
 
-                    </div>
+    //                 </div>
 
-                </div>
-            `;
-        });
+    //             </div>
+    //         `;
+    //     });
 
-        container.innerHTML = html;
+    //     container.innerHTML = html;
+    // }
+
+
+      
+function renderBrdDocuments(records) {
+
+    const container = byId("detailBrdDocuments");
+
+    if (!container) {
+        return;
     }
+
+    if (!Array.isArray(records) || records.length === 0) {
+
+        container.innerHTML =
+            '<div class="brd-details-empty-message">' +
+            'No documents available.' +
+            '</div>';
+
+        return;
+    }
+
+    let html = `
+        <div class="brd-documents-table-wrapper">
+            <table class="brdu-table brd-documents-table">
+
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Document Name</th>
+                        <th>Type</th>
+                        <th>Version</th>
+                        <th>Uploaded By</th>
+                        <th>Uploaded Date</th>
+                        <th>Review Status</th>
+                        <th>Active</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+    `;
+
+    records.forEach(function (doc, index) {
+
+        const documentName = getValue(
+            doc,
+            ["document_name", "file_name"],
+            "Document"
+        );
+
+        const documentType = getValue(
+            doc,
+            ["document_type", "file_type"],
+            "-"
+        );
+
+        const version = getValue(
+            doc,
+            ["version_number"],
+            "-"
+        );
+
+        const uploadedBy = getValue(
+            doc,
+            ["uploaded_by_name", "uploaded_by", "created_by_name"],
+            "-"
+        );
+
+        const uploadedDate = getValue(
+            doc,
+            ["uploaded_at", "created_at"],
+            "-"
+        );
+
+        const reviewStatus = getValue(
+            doc,
+            ["review_status", "approval_status"],
+            "-"
+        );
+
+        const documentId = getValue(
+            doc,
+            ["document_id"],
+            ""
+        );
+
+        const isActive = Number(doc.is_active) === 1;
+
+        let documentUrl = "";
+
+        if (documentId && currentBrdId && isActive) {
+
+            documentUrl =
+                API.DOCUMENT_VIEW +
+                encodeURIComponent(currentBrdId) +
+                "/" +
+                encodeURIComponent(documentId) +
+                "/view";
+        }
+
+        html += `
+            <tr>
+
+                <td>${index + 1}</td>
+
+                <td class="brdu-view-document-name">
+                    ${escapeHtml(documentName)}
+                </td>
+
+                <td>${escapeHtml(documentType)}</td>
+
+                <td>${escapeHtml(version)}</td>
+
+                <td>${escapeHtml(uploadedBy)}</td>
+
+                <td>
+                    ${escapeHtml(formatBrdDate(uploadedDate))}
+                </td>
+
+                <td>${escapeHtml(reviewStatus)}</td>
+
+                <td>
+                    <span class="${isActive ? 'brd-document-active' : 'brd-document-inactive'}">
+                        ${isActive ? "Active" : "Inactive"}
+                    </span>
+                </td>
+
+                <td>
+                    ${
+                        documentUrl
+                            ? `
+                                <a href="${documentUrl}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="brdu-view-document-action">
+                                    View Document
+                                </a>
+                              `
+                            : "-"
+                    }
+                </td>
+
+            </tr>
+        `;
+    });
+
+    html += `
+                </tbody>
+            </table>
+        </div>
+    `;
+
+    container.innerHTML = html;
+}
+
 
 
     /* =====================================================
@@ -2602,7 +2686,7 @@ function renderBrdGrid() {
         modal.hidden = false;
 
         setDetailsText("detailBrdTitle", "Loading BRD details...");
-        setDetailsText("detailBrdCode", "BRD Code: -");
+        setDetailsText("detailBrdCode", "");
 
         setTableMessage(
             "detailBrdAssignments",
@@ -2804,238 +2888,6 @@ function renderBrdGrid() {
         }
     }
 
-
-    /* =====================================================
-       40. EXPORT BRD DETAILS TO PDF
-    ===================================================== */
-
-    // function exportBrdDetailsPdf() {
-
-    //     const modal = byId("brdDetailsModal");
-
-    //     if (!modal || modal.hidden) {
-
-    //         alert("Please open a BRD before exporting.");
-    //         return;
-    //     }
-
-    //     const modalBody = modal.querySelector(".brd-modal-body");
-
-    //     if (!modalBody) {
-
-    //         alert("BRD details are not available for export.");
-    //         return;
-    //     }
-
-    //     const title = currentBrdDetails
-    //         ? getValue(
-    //             currentBrdDetails,
-    //             ["brd_title"],
-    //             "BRD Details"
-    //         )
-    //         : "BRD Details";
-
-    //     const code = currentBrdDetails
-    //         ? getValue(
-    //             currentBrdDetails,
-    //             ["brd_code"],
-    //             ""
-    //         )
-    //         : "";
-
-    //     const printWindow = window.open(
-    //         "",
-    //         "_blank",
-    //         "width=1100,height=800"
-    //     );
-
-    //     if (!printWindow) {
-
-    //         alert(
-    //             "The PDF export window was blocked. " +
-    //             "Please allow popups for this application."
-    //         );
-
-    //         return;
-    //     }
-
-    //     const printableContent = modalBody.cloneNode(true);
-
-    //     printableContent.querySelectorAll(
-    //         "button, input, select, textarea"
-    //     ).forEach(function (element) {
-    //         element.remove();
-    //     });
-
-    //     printableContent.querySelectorAll(
-    //         ".brd-no-print"
-    //     ).forEach(function (element) {
-    //         element.remove();
-    //     });
-
-    //     const reportHtml = `
-    //         <!DOCTYPE html>
-    //         <html>
-    //         <head>
-    //             <meta charset="UTF-8">
-    //             <title>${escapeHtml(code)} - ${escapeHtml(title)}</title>
-
-    //             <style>
-    //                 * {
-    //                     box-sizing: border-box;
-    //                 }
-
-    //                 body {
-    //                     font-family: Arial, sans-serif;
-    //                     color: #263445;
-    //                     margin: 20px;
-    //                     font-size: 11px;
-    //                 }
-
-    //                 .pdf-header {
-    //                     border-bottom: 2px solid #123b68;
-    //                     padding-bottom: 12px;
-    //                     margin-bottom: 18px;
-    //                 }
-
-    //                 .pdf-header h1 {
-    //                     margin: 0 0 6px;
-    //                     color: #123b68;
-    //                     font-size: 22px;
-    //                 }
-
-    //                 .pdf-header p {
-    //                     margin: 3px 0;
-    //                     color: #526477;
-    //                 }
-
-    //                 .brd-detail-section {
-    //                     margin-bottom: 20px;
-    //                     page-break-inside: avoid;
-    //                 }
-
-    //                 .brd-detail-section h3 {
-    //                     font-size: 14px;
-    //                     color: #123b68;
-    //                     border-bottom: 1px solid #d6e0ea;
-    //                     padding-bottom: 7px;
-    //                     margin-bottom: 10px;
-    //                 }
-
-    //                 .brd-details-grid {
-    //                     display: grid;
-    //                     grid-template-columns: repeat(2, 1fr);
-    //                     gap: 8px;
-    //                 }
-
-    //                 .brd-detail-item {
-    //                     border: 1px solid #dce4ec;
-    //                     padding: 8px;
-    //                     display: flex;
-    //                     gap: 6px;
-    //                 }
-
-    //                 .brd-detail-item span {
-    //                     font-weight: bold;
-    //                 }
-
-    //                 .brd-detail-description {
-    //                     margin-top: 12px;
-    //                 }
-
-    //                 .brd-detail-description span {
-    //                     font-weight: bold;
-    //                 }
-
-    //                 .brd-detail-description p {
-    //                     white-space: pre-wrap;
-    //                     line-height: 1.5;
-    //                 }
-
-    //                 .brd-detail-table {
-    //                     width: 100%;
-    //                     border-collapse: collapse;
-    //                     margin-top: 8px;
-    //                     font-size: 10px;
-    //                 }
-
-    //                 .brd-detail-table th,
-    //                 .brd-detail-table td {
-    //                     border: 1px solid #d5dee8;
-    //                     padding: 7px;
-    //                     text-align: left;
-    //                     vertical-align: top;
-    //                     overflow-wrap: anywhere;
-    //                 }
-
-    //                 .brd-detail-table th {
-    //                     background: #eaf0f6;
-    //                     color: #123b68;
-    //                 }
-
-    //                 .brd-detail-table-wrap {
-    //                     overflow: visible;
-    //                 }
-
-    //                 .brd-status-badge {
-    //                     display: inline-block;
-    //                     padding: 4px 8px;
-    //                     border: 1px solid #ccd7e2;
-    //                     border-radius: 4px;
-    //                 }
-
-    //                 .brd-document-item {
-    //                     border: 1px solid #dce4ec;
-    //                     padding: 8px;
-    //                     margin-bottom: 6px;
-    //                 }
-
-    //                 @page {
-    //                     size: A4 landscape;
-    //                     margin: 12mm;
-    //                 }
-
-    //                 @media print {
-    //                     body {
-    //                         margin: 0;
-    //                     }
-
-    //                     table {
-    //                         page-break-inside: auto;
-    //                     }
-
-    //                     tr {
-    //                         page-break-inside: avoid;
-    //                     }
-    //                 }
-    //             </style>
-    //         </head>
-
-    //         <body>
-
-    //             <div class="pdf-header">
-    //                 <h1>Business Requirement Document</h1>
-    //                 <p><strong>BRD Code:</strong> ${escapeHtml(code)}</p>
-    //                 <p><strong>BRD Title:</strong> ${escapeHtml(title)}</p>
-    //                 <p><strong>Exported On:</strong> ${escapeHtml(new Date().toLocaleString())}</p>
-    //             </div>
-
-    //             ${printableContent.innerHTML}
-
-    //         </body>
-    //         </html>
-    //     `;
-
-    //     printWindow.document.open();
-    //     printWindow.document.write(reportHtml);
-    //     printWindow.document.close();
-
-    //     printWindow.onload = function () {
-
-    //         printWindow.focus();
-    //         printWindow.print();
-    //     };
-    // }
     function exportBrdDetailsPdf() {
 
         // Check BRD download permission
@@ -4138,254 +3990,6 @@ function renderBrdGrid() {
 
 
  
-/* =====================================================
-   49. CREATE BRD - FORM SUBMISSION
-===================================================== */
-
-// async function submitCreateBrd(event) {
-
-//     event.preventDefault();
-
-//     const form = byId("brdForm");
-//     const saveButton = byId("saveBrdButton");
-
-//     if (!form || !saveButton) {
-//         return;
-//     }
-
-//     const editBrdId = byId("editBrdId");
-
-//     // Edit submission is not handled by this create function.
-//     if (editBrdId && editBrdId.value) {
-//         showCreateBrdMessage(
-//             "The BRD update operation must use the update API.",
-//             true
-//         );
-//         return;
-//     }
-
-//     if (!form.checkValidity()) {
-//         form.reportValidity();
-//         return;
-//     }
-
-//     const title = (byId("brdTitle").value || "").trim();
-//     const stateId = byId("brdState").value;
-//     const projectId = byId("brdProject").value;
-//     const priorityId = byId("brdPriority").value;
-
-//     const spocIds = getSelectedSpocIds();
-
-//     if (!title) {
-//         showCreateBrdMessage("BRD title is required.", true);
-//         return;
-//     }
-
-//     const filesInput = byId("brdCreateDocumentFiles");
-
-//     // Get all accumulated files from Section 50.
-//     const selectedFiles = Array.isArray(selectedBrdFiles)
-//         ? selectedBrdFiles.slice()
-//         : [];
-
-//     if (selectedFiles.length === 0) {
-
-//         showCreateBrdMessage(
-//             "Please upload at least one BRD document.",
-//             true
-//         );
-
-//         if (filesInput) {
-//             filesInput.focus();
-//         }
-
-//         return;
-//     }
-
-//     saveButton.disabled = true;
-//     saveButton.textContent = "Saving...";
-
-//     try {
-
-//         showCreateBrdMessage("Creating BRD...", false);
-
-//         /* STEP 1: CREATE BRD */
-
-//         const payload = {
-//             brd_title: title,
-
-//             brd_description:
-//                 (byId("brdDescription").value || "").trim(),
-
-//             requirement_details:
-//                 (byId("brdRequirementDetails").value || "").trim(),
-
-//             priority_id: priorityId || null,
-
-//             spoc_ids: spocIds,
-
-//             remarks:
-//                 (byId("brdRemarks").value || "").trim(),
-
-//             state_id: stateId,
-//             project_id: projectId
-//         };
-
-//         const createResponse = await fetch(
-//             "/api/brd/create",
-//             {
-//                 method: "POST",
-//                 headers: {
-//                     "Content-Type": "application/json",
-//                     "Accept": "application/json"
-//                 },
-//                 credentials: "same-origin",
-//                 body: JSON.stringify(payload)
-//             }
-//         );
-
-//         const createResult = await createResponse.json();
-
-//         if (!createResponse.ok || !createResult.success) {
-//             throw new Error(
-//                 createResult.message || "Unable to create BRD."
-//             );
-//         }
-
-//         /* STEP 2: GET CREATED BRD ID */
-
-//         const resultData = createResult.data || {};
-
-//         const brdId =
-//             resultData.brd_id ||
-//             resultData.BRD_ID ||
-//             resultData.id;
-
-//         if (!brdId) {
-//             throw new Error(
-//                 "BRD was created, but the response did not contain brd_id."
-//             );
-//         }
-
-//         const brdCode =
-//             resultData.brd_code ||
-//             resultData.BRD_CODE ||
-//             "";
-
-//         const createdCode = byId("brdCreatedCode");
-//         const createdCodeValue = byId("brdCreatedCodeValue");
-
-//         if (brdCode && createdCode && createdCodeValue) {
-//             createdCodeValue.textContent = brdCode;
-//             createdCode.hidden = false;
-//         }
-
-//         /* STEP 3: UPLOAD ALL SELECTED DOCUMENTS */
-
-//         showCreateBrdMessage(
-//             "BRD created. Uploading documents...",
-//             false
-//         );
-
-//         const formData = new FormData();
-
-//         formData.append("brd_id", brdId);
-//         formData.append(
-//             "document_type",
-//             "Requirement Document"
-//         );
-//         formData.append("version_number", "1");
-
-//         selectedFiles.forEach(function (file) {
-//             formData.append("documents", file);
-//         });
-
-//         const uploadResponse = await fetch(
-//             "/api/brd/documents/upload",
-//             {
-//                 method: "POST",
-//                 credentials: "same-origin",
-//                 body: formData
-//             }
-//         );
-
-//         const uploadResult = await uploadResponse.json();
-
-//         if (!uploadResponse.ok || !uploadResult.success) {
-
-//             showCreateBrdMessage(
-//                 "BRD created successfully, but document upload failed: " +
-//                 (uploadResult.message || "Unknown upload error.") +
-//                 " Please contact the administrator.",
-//                 true
-//             );
-
-//             saveButton.disabled = true;
-//             saveButton.textContent = "BRD Created";
-
-//             await loadBrdRecords({});
-
-//             return;
-//         }
-
-//         /* STEP 4: CLEAR SELECTED FILES AFTER SUCCESSFUL UPLOAD */
-
-//         selectedBrdFiles = [];
-
-//         if (filesInput) {
-//             filesInput.value = "";
-//         }
-
-//         const selectedFileList =
-//             byId("brdCreateSelectedDocumentsList");
-
-//         const selectedFileWrapper =
-//             byId("brdCreateSelectedDocuments");
-
-//         if (selectedFileList) {
-//             selectedFileList.innerHTML = "";
-//         }
-
-//         if (selectedFileWrapper) {
-//             selectedFileWrapper.style.display = "none";
-//         }
-
-//         /* STEP 5: SUCCESS */
-
-//         showCreateBrdMessage(
-//             "BRD created successfully.",
-//             false
-//         );
-
-//         showBrdToast(
-//             "BRD created and all documents uploaded successfully.",
-//             "success"
-//         );
-
-//         await loadBrdRecords({});
-
-//         closeBrdModal();
-
-//     } catch (error) {
-
-//         console.error("Create BRD error:", error);
-
-//         showCreateBrdMessage(
-//             error.message || "Unable to create BRD.",
-//             true
-//         );
-
-//     } finally {
-
-//         if (
-//             saveButton &&
-//             saveButton.textContent !== "BRD Created"
-//         ) {
-//             saveButton.disabled = false;
-//             saveButton.textContent = "Save BRD";
-//         }
-//     }
-// }
 async function submitCreateBrd(event) {
 
     event.preventDefault();
@@ -4645,155 +4249,6 @@ async function submitCreateBrd(event) {
 
 
 
-/* =====================================================
-   SUBMIT UPDATE BRD
-===================================================== */
-
-// async function submitUpdateBrd(event) {
-
-//     event.preventDefault();
-
-//     const form = byId("brdForm");
-//     const saveButton = byId("saveBrdButton");
-//     const brdId = byId("editBrdId").value;
-
-//     if (!brdId) {
-//         showCreateBrdMessage("Invalid BRD ID.", true);
-//         return;
-//     }
-
-//     if (!form.checkValidity()) {
-//         form.reportValidity();
-//         return;
-//     }
-
-//     const selectedFiles = Array.isArray(selectedBrdFiles)
-//         ? selectedBrdFiles.slice()
-//         : [];
-
-//     const payload = {
-//         brd_title: (byId("brdTitle").value || "").trim(),
-
-//         brd_description:
-//             (byId("brdDescription").value || "").trim(),
-
-//         requirement_details:
-//             (byId("brdRequirementDetails").value || "").trim(),
-
-//         priority_id: byId("brdPriority").value || null,
-
-//         state_id: byId("brdState").value,
-
-//         project_id: byId("brdProject").value
-//     };
-
-//     saveButton.disabled = true;
-//     saveButton.textContent = "Updating...";
-
-//     try {
-
-//         showCreateBrdMessage("Updating BRD...", false);
-
-//         // STEP 1: UPDATE BRD DETAILS
-
-//         const updateResponse = await apiRequest(
-//             "/api/brd/update/" + encodeURIComponent(brdId),
-//             {
-//                 method: "PUT",
-//                 headers: {
-//                     "Content-Type": "application/json"
-//                 },
-//                 body: JSON.stringify(payload)
-//             }
-//         );
-
-//         // STEP 2: UPLOAD NEW DOCUMENTS, IF SELECTED
-
-//         if (selectedFiles.length > 0) {
-
-//             showCreateBrdMessage(
-//                 "BRD updated. Uploading new documents...",
-//                 false
-//             );
-
-//             const formData = new FormData();
-
-//             formData.append("brd_id", brdId);
-//             formData.append(
-//                 "document_type",
-//                 "Requirement Document"
-//             );
-//             formData.append("version_number", "1");
-
-//             selectedFiles.forEach(function (file) {
-//                 formData.append("documents", file);
-//             });
-
-//             const uploadResponse = await fetch(
-//                 "/api/brd/documents/upload",
-//                 {
-//                     method: "POST",
-//                     credentials: "same-origin",
-//                     body: formData
-//                 }
-//             );
-
-//             const uploadResult = await uploadResponse.json();
-
-//             if (!uploadResponse.ok || !uploadResult.success) {
-//                 throw new Error(
-//                     "BRD updated, but document upload failed: " +
-//                     (uploadResult.message || "Unknown upload error.")
-//                 );
-//             }
-
-//             // Clear newly selected files only after successful upload.
-//             selectedBrdFiles = [];
-
-//             const fileInput = byId("brdCreateDocumentFiles");
-//             const fileList = byId("brdCreateSelectedDocumentsList");
-//             const fileWrapper = byId("brdCreateSelectedDocuments");
-
-//             if (fileInput) {
-//                 fileInput.value = "";
-//             }
-
-//             if (fileList) {
-//                 fileList.innerHTML = "";
-//             }
-
-//             if (fileWrapper) {
-//                 fileWrapper.style.display = "none";
-//             }
-//         }
-
-//         // STEP 3: REFRESH DOCUMENTS AND BRD RECORDS
-
-//         await loadExistingBrdDocuments(brdId);
-//         await loadBrdRecords({});
-
-//         showBrdToast(
-//             "BRD updated successfully.",
-//             "success"
-//         );
-
-//         closeBrdModal();
-
-//     } catch (error) {
-
-//         console.error("Update BRD error:", error);
-
-//         showCreateBrdMessage(
-//             error.message || "Unable to update BRD.",
-//             true
-//         );
-
-//     } finally {
-
-//         saveButton.disabled = false;
-//         saveButton.textContent = "Update BRD";
-//     }
-// }
 async function submitUpdateBrd(event) {
 
     event.preventDefault();
